@@ -8,12 +8,12 @@ plugins {
 }
 
 android {
-    namespace 'org.gmrunner.app'
+    namespace 'com.moonskulleu.underdroid'
     compileSdk 36
     ndkVersion '26.3.11579264'
 
     defaultConfig {
-        applicationId 'org.gmrunner.app'
+        applicationId 'com.moonskulleu.underdroid'
         minSdk 24
         targetSdk 34
         // VERSION at the repository root: 1.2.3 is version code 10203

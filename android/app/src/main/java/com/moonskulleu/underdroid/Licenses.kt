@@ -1,4 +1,4 @@
-package org.gmrunner.app
+package com.moonskulleu.underdroid
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 private data class Component(val name: String, val license: String, val file: String)
 
 private val components = listOf(
-    Component("gmRunner", "GNU GPL version 3 or later", "GPL-3.0.txt"),
+    Component("gmrunner (the UnderDroid native engine)", "GNU GPL version 3 or later", "GPL-3.0.txt"),
     Component("SDL2", "zlib License", "SDL2.txt"),
     Component("GameMaker HTML5 runner (YoYo Games)", "Apache License 2.0", "gamemaker-html5.txt"),
     Component("stb_image, stb_truetype, stb_vorbis", "MIT License or public domain", "stb.txt"),
@@ -84,7 +84,7 @@ fun LicensesScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             item {
-                Text("gmRunner is free software under the GNU General Public License, version 3 or later, and comes with NO WARRANTY. Source: github.com/KliffDesaix/gmrunner. It includes the following open-source software.", style = MaterialTheme.typography.bodyMedium,
+                Text("UnderDroid is free software: the gmrunner runner it is built from is under the GNU General Public License, version 3 or later, and comes with NO WARRANTY. Source: github.com/KliffDesaix/gmrunner and github.com/MoonSkulleu/underdroid-native. It includes the following open-source software.", style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
             }
             items(components) { c ->

@@ -1,4 +1,4 @@
-package org.gmrunner.app
+package com.moonskulleu.underdroid
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -21,10 +21,10 @@ object Games {
         if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else true  // the storage permission, asked for by the launcher
 
-    // Where games go: the gmrunner folder on internal storage when the app may read it, else the
+    // Where games go: the UnderDroid folder on internal storage when the app may read it, else the
     // app's own folder (the native runner picks the same one).
     fun root(context: Context): File {
-        val shared = File(Environment.getExternalStorageDirectory(), "gmrunner")
+        val shared = File(Environment.getExternalStorageDirectory(), "UnderDroid")
         if (hasSharedAccess()) {
             shared.mkdirs()
             if (shared.canRead()) return shared
@@ -32,15 +32,20 @@ object Games {
         return context.getExternalFilesDir(null) ?: context.filesDir
     }
 
-    fun scan(root: File): List<Game> =
-        (root.listFiles() ?: emptyArray())
+    // The games: one subfolder each, or the game's files straight in the root folder (the layout
+    // the UnderDroid v1.1 setup used, so an existing copy is picked up as it is).
+    fun scan(root: File): List<Game> {
+        val games = (root.listFiles() ?: emptyArray())
             .filter { it.isDirectory && !it.name.startsWith(".") && dataFiles.any { f -> File(it, f).isFile } }
             .map { load(it) }
-            .sortedBy { it.title.lowercase() }
+            .toMutableList()
+        if (dataFiles.any { f -> File(root, f).isFile }) games.add(load(root, "Undertale"))
+        return games.sortedBy { it.title.lowercase() }
+    }
 
-    fun load(dir: File): Game {
+    fun load(dir: File, defaultTitle: String = dir.name): Game {
         val ini = readIni(dir)
-        val title = ini["title"]?.takeIf { it.isNotBlank() } ?: dir.name
+        val title = ini["title"]?.takeIf { it.isNotBlank() } ?: defaultTitle
         val icon = ini["icon"]?.let { File(dir, it) }?.takeIf { it.isFile }
         return Game(dir, title, icon)
     }

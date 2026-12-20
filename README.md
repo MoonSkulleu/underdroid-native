@@ -1,5 +1,9 @@
 # gmrunner
 
+> **UnderDroid native engine** — this repository is **[MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native)**, a rebranded build of **[KliffDesaix/gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0) used by the **UnderDroid** Android launcher for UNDERTALE.
+>
+> Changes over upstream: application id `com.moonskulleu.underdroid`, app name and icon (UnderDroid), the game folder moved to `/storage/emulated/0/UnderDroid`, the game's files accepted straight in that folder, and the in-app texts/credits. Everything else — VM, graphics, audio, input, launcher — is upstream's work. Upstream is not affiliated with this project.
+
 [![Latest release](https://img.shields.io/github/v/release/KliffDesaix/gmrunner?include_prereleases)](https://github.com/KliffDesaix/gmrunner/releases)
 
 An open-source runner for GameMaker games compiled to bytecode (`data.win`), aimed at

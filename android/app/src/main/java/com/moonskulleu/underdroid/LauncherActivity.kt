@@ -1,4 +1,4 @@
-package org.gmrunner.app
+package com.moonskulleu.underdroid
 
 import android.Manifest
 import android.content.Context
@@ -178,7 +178,7 @@ fun Launcher() {
         modifier = Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("gmRunner") },
+                title = { Text("UnderDroid") },
                 subtitle = {
                     val n = games?.size ?: 0
                     Text(if (n == 1) "1 game" else "$n games")
@@ -295,12 +295,12 @@ fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: ()
         Spacer(Modifier.height(24.dp))
         Text("No games yet", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
-        Text("Copy each game's folder (the one with data.win) into:", textAlign = TextAlign.Center)
+        Text("Copy the game files (data.win and the .ogg music files) into:", textAlign = TextAlign.Center)
         Text(root?.path ?: "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (!access) {
             Spacer(Modifier.height(20.dp))
-            Text("To use the gmrunner folder on internal storage instead, allow All files access.",
+            Text("To use the UnderDroid folder on internal storage instead, allow All files access.",
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))
             Button(onClick = onAskAccess) { Text("Allow file access") }

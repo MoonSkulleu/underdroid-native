@@ -1,7 +1,7 @@
 // Phone and tablet target: iOS and Android (GMR_MOBILE). Games are folders the player copies
 // into the app's own folder, as emulators do:
 //   iOS      the app's Documents folder, shown in the Files app as On My iPhone > gmRunner
-//   Android  gmrunner on internal storage (/storage/emulated/0/gmrunner; the app asks for
+//   Android  UnderDroid on internal storage (/storage/emulated/0/UnderDroid; the app asks for
 //            All files access), or the app's own external folder without that permission
 // A picker lists them; saves go in Saves/<game> next to them. Fullscreen OpenGL ES, the screen
 // turned to suit each game, on-screen controls unless a controller is connected.
@@ -55,7 +55,7 @@ const TargetInfo& target() {
 namespace {
 
 #ifdef __ANDROID__
-const char* const kSharedRoot = "/storage/emulated/0/gmrunner";
+const char* const kSharedRoot = "/storage/emulated/0/UnderDroid";
 
 // The shared folder when the app may use it (All files access), else the app's own folder.
 std::string gamesRoot() {
@@ -111,10 +111,10 @@ std::vector<std::string> targetPickerHelp() {
 #ifdef __ANDROID__
     std::string root = gamesRoot();
     if (root != kSharedRoot)
-        return {"gmrunner needs All files access to read games from the gmrunner folder on internal storage. "
-                "Allow it in Settings > Apps > gmrunner, then come back.",
+        return {"UnderDroid needs All files access to read games from the UnderDroid folder on internal storage. "
+                "Allow it in Settings > Apps > UnderDroid, then come back.",
                 "Or copy each game's folder (the one with data.win) into:", root, "Tap to look again."};
-    return {"Copy each game's folder (the one with data.win) into the gmrunner folder on internal storage:", root,
+    return {"Copy the game files (data.win and the .ogg files) into the UnderDroid folder on internal storage:", root,
             "Tap to look again."};
 #else
     return {"Open the Files app, go to On My iPhone (or iPad) > gmRunner, and copy each game's folder "
@@ -140,7 +140,7 @@ std::string targetSaveDir(const std::string& gameName, bool) { return gamesRoot(
 
 void targetShowError(const std::string& msg) {
     fprintf(stderr, "%s\n", msg.c_str());
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "gmrunner", msg.c_str(), nullptr);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "UnderDroid", msg.c_str(), nullptr);
 }
 
 bool targetFrame() { return true; }
@@ -175,7 +175,7 @@ void targetSafeArea(SDL_Window*, double inset[4]) {
 // The in-game menu: GameActivity.showMenu starts MenuActivity (Compose) over the game, which
 // reports back through nativeMenuResult when it closes.
 static std::atomic<int> gMenuResult{-1};
-extern "C" JNIEXPORT void JNICALL Java_org_gmrunner_app_GameActivity_nativeMenuResult(JNIEnv*, jclass, jint result) {
+extern "C" JNIEXPORT void JNICALL Java_com_moonskulleu_underdroid_GameActivity_nativeMenuResult(JNIEnv*, jclass, jint result) {
     gMenuResult = result;
 }
 
