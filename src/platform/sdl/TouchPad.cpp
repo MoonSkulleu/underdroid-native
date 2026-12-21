@@ -132,35 +132,37 @@ void TouchPad::draw(Renderer& r, int w, int h) {
     if (!visible) return;
     if (!painter || painterOwner != &r) painter = std::make_unique<Painter>(r), painterOwner = &r;
     Painter& p = *painter;
-    // Pixel look, as the game draws its own boxes: white outline, black inside, the pressed part
-    // in red — no round shapes anywhere.
+    // Pixel look, as the game draws its own boxes: white outline, solid black inside, the pressed
+    // part in red — no round shapes anywhere, and no transparency (it would grey the black out).
     const uint32_t white = rgb(255, 255, 255), black = rgb(0, 0, 0), red = rgb(255, 40, 40);
     for (auto& c : layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr)) {
         const double t = std::max(2.0, c.r * 0.09);  // outline thickness, in pixels
         if (c.button < 0) {  // d-pad: a pixel cross, the arm under the thumb lighting up red
             double a = c.r * 0.62, l = c.r * 0.92;
-            p.rect(c.x - l - t, c.y - a / 2 - t, 2 * l + 2 * t, a + 2 * t, white, 0.9);
-            p.rect(c.x - a / 2 - t, c.y - l - t, a + 2 * t, 2 * l + 2 * t, white, 0.9);
-            p.rect(c.x - l, c.y - a / 2, 2 * l, a, black, 0.55);
-            p.rect(c.x - a / 2, c.y - l, a, 2 * l, black, 0.55);
+            p.rect(c.x - l - t, c.y - a / 2 - t, 2 * l + 2 * t, a + 2 * t, white, 1.0);
+            p.rect(c.x - a / 2 - t, c.y - l - t, a + 2 * t, 2 * l + 2 * t, white, 1.0);
+            p.rect(c.x - l, c.y - a / 2, 2 * l, a, black, 1.0);
+            p.rect(c.x - a / 2, c.y - l, a, 2 * l, black, 1.0);
             const double ax[4] = {-1, 1, 0, 0}, ay[4] = {0, 0, -1, 1};
             for (int k = 0; k < 4; k++) {
                 if (!down[kDpadButtons[k]]) continue;
                 double hw = ax[k] ? l - t : a - 2 * t, hh = ay[k] ? l - t : a - 2 * t;
                 double hx = ax[k] > 0 ? c.x : (ax[k] < 0 ? c.x - l + t : c.x - a / 2 + t);
                 double hy = ay[k] > 0 ? c.y : (ay[k] < 0 ? c.y - l + t : c.y - a / 2 + t);
-                p.rect(hx, hy, hw, hh, red, 0.9);
+                p.rect(hx, hy, hw, hh, red, 1.0);
             }
             continue;
         }
         bool on = down[c.button];
         double side = 1.7 * c.r, x = c.x - side / 2, y = c.y - side / 2;
-        p.rect(x, y, side, side, on ? red : black, on ? 0.9 : 0.55);
-        p.frame(x, y, side, side, t, white, 0.9);
+        p.rect(x, y, side, side, on ? red : black, 1.0);
+        p.frame(x, y, side, side, t, white, 1.0);
         std::string label = c.label;
         for (char& ch : label) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
         size_t n = label.size();
-        double px = std::max(1.0, std::floor(std::min(side * 0.3, 1.5 * side / (6.0 * n))));
+        // The label is the 5x7 pixel font — seven pixel rows tall — so one of its pixels is at
+        // most a seventh of the button; a sixth of that keeps it comfortably inside the border.
+        double px = std::max(1.0, std::floor(std::min(side * 0.06, 1.1 * side / (6.0 * n))));
         p.textCentered(c.x, c.y, px, label, white, 1.0);
     }
 }
