@@ -112,7 +112,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 class LauncherActivity : ComponentActivity() {
     // The game's own "Exit game" reaches here (GameActivity broadcasts it before ending): close
@@ -194,7 +193,6 @@ fun Launcher() {
     val prefs = remember { context.getSharedPreferences("launcher", Context.MODE_PRIVATE) }
     var grid by remember { mutableStateOf(prefs.getBoolean("grid", true)) }
     var games by remember { mutableStateOf<List<Game>?>(null) }
-    var root by remember { mutableStateOf<File?>(null) }
     var access by remember { mutableStateOf(Games.hasSharedAccess()) }
     var refreshes by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Game?>(null) }
@@ -216,7 +214,6 @@ fun Launcher() {
     LaunchedEffect(refreshes) {
         val r = Games.root(context)
         val found = withContext(Dispatchers.IO) { Games.scan(r) }
-        root = r
         games = found
         // Straight into the game: one game found means no list to show, it just starts (several
         // games still need the list to choose from, and none means the instructions below).
@@ -262,7 +259,7 @@ fun Launcher() {
         val list = games
         when {
             list == null -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) { LoadingIndicator() }
-            list.isEmpty() -> EmptyState(Modifier.padding(padding), root, access) { askForStorage(context) }
+            list.isEmpty() -> EmptyState(Modifier.padding(padding), access) { askForStorage(context) }
             grid -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(132.dp),
                 contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 8.dp, 16.dp, padding.calculateBottomPadding() + 24.dp),
@@ -340,10 +337,11 @@ fun ListRow(game: Game, onClick: () -> Unit, onLongClick: () -> Unit) {
 }
 
 // The empty state as the game draws its own messages: a white-bordered box on black, lines
-// prefixed with "* ".
+// prefixed with "* ". It always names the UnderDroid folder, not the private one the app falls
+// back to before All files access is granted.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: () -> Unit) {
+fun EmptyState(modifier: Modifier, access: Boolean, onAskAccess: () -> Unit) {
     Column(
         modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -356,7 +354,7 @@ fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: ()
             Text("* No games yet", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(12.dp))
             Text("* First time here? Put the game's files in this folder:", textAlign = TextAlign.Center)
-            Text(root?.path ?: "", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFD84D),
+            Text(Games.sharedRoot.path, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFD84D),
                 textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(10.dp))
             Text("* The folder needs the game's data.win and its .ogg music files, all together in it. Make the folder if it is not there yet.",
@@ -366,7 +364,7 @@ fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: ()
                 modifier = Modifier.padding(top = 6.dp))
             if (!access) {
                 Spacer(Modifier.height(20.dp))
-                Text("* To use the UnderDroid folder on internal storage instead, allow All files access.",
+                Text("* To read that folder, allow All files access for UnderDroid:",
                     textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onAskAccess) { Text("Allow file access") }

@@ -21,10 +21,14 @@ object Games {
         if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else true  // the storage permission, asked for by the launcher
 
+    // The folder the player puts the games in, and the one shown on screen: the UnderDroid folder
+    // on internal storage (v1.1's folder).
+    val sharedRoot: File get() = File(Environment.getExternalStorageDirectory(), "UnderDroid")
+
     // Where games go: the UnderDroid folder on internal storage when the app may read it, else the
     // app's own folder (the native runner picks the same one).
     fun root(context: Context): File {
-        val shared = File(Environment.getExternalStorageDirectory(), "UnderDroid")
+        val shared = sharedRoot
         if (hasSharedAccess()) {
             shared.mkdirs()
             if (shared.canRead()) return shared
