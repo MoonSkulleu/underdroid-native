@@ -8,6 +8,15 @@ import org.libsdl.app.SDLActivity;
 // process (":game"), which ends with it; SDL's native side can then start fresh next time.
 public class GameActivity extends SDLActivity {
     public static final String EXTRA_GAME = "game";
+    // Broadcast before this activity ends so the launcher (main process) closes as well: "Exit
+    // game" must take the whole app down, not leave the game list behind.
+    public static final String EXIT_ACTION = "com.moonskulleu.underdroid.EXIT";
+
+    @Override
+    public void finish() {
+        sendBroadcast(new Intent(EXIT_ACTION).setPackage(getPackageName()));
+        super.finish();
+    }
 
     @Override
     protected String[] getLibraries() {

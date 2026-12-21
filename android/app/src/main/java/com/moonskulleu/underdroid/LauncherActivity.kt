@@ -1,8 +1,10 @@
 package com.moonskulleu.underdroid
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -16,8 +18,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +53,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
@@ -80,6 +85,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -90,11 +96,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -106,24 +115,59 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class LauncherActivity : ComponentActivity() {
+    // The game's own "Exit game" reaches here (GameActivity broadcasts it before ending): close
+    // the launcher too, so the whole app goes instead of leaving this screen behind.
+    private val exitReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            finishAffinity()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val filter = IntentFilter(GameActivity.EXIT_ACTION)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(exitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(exitReceiver, filter)
         setContent { LauncherTheme { Launcher() } }
     }
+
+    override fun onDestroy() {
+        unregisterReceiver(exitReceiver)
+        super.onDestroy()
+    }
 }
+
+// UNDERTALE's look: black, white and the red of the heart, always dark like the game. The font is
+// Pixelify Sans (SIL OFL 1.1) — the game's own font is Toby Fox's and is not included here.
+private val UndertaleColors = lightColorScheme(
+    primary = Color(0xFFFF3B3B), onPrimary = Color.Black,
+    primaryContainer = Color.Black, onPrimaryContainer = Color.White,
+    secondary = Color.White, onSecondary = Color.Black,
+    secondaryContainer = Color.Black, onSecondaryContainer = Color.White,
+    tertiary = Color.White, onTertiary = Color.Black,
+    tertiaryContainer = Color.Black, onTertiaryContainer = Color.White,
+    background = Color.Black, onBackground = Color.White,
+    surface = Color.Black, onSurface = Color.White,
+    surfaceContainerLowest = Color.Black, surfaceContainerLow = Color.Black,
+    surfaceContainer = Color.Black, surfaceContainerHigh = Color.Black,
+    surfaceContainerHighest = Color.Black, onSurfaceVariant = Color(0xFFCFCFCF),
+    outline = Color.White, outlineVariant = Color.White,
+    error = Color(0xFFFF5555), onError = Color.Black,
+    errorContainer = Color.Black, onErrorContainer = Color(0xFFFF5555),
+)
+
+private val UndertaleFont = FontFamily(Font(R.font.pixelify_sans))
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val dark = isSystemInDarkTheme()
-    val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), content = content)
+    MaterialExpressiveTheme(colorScheme = UndertaleColors, motionScheme = MotionScheme.expressive(), content = {
+        // Every text in the app is set in the pixel font, as in the game.
+        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = UndertaleFont)) {
+            content()
+        }
+    })
 }
 
 private fun play(context: Context, game: Game) {
@@ -155,6 +199,9 @@ fun Launcher() {
     var refreshes by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Game?>(null) }
     var licenses by remember { mutableStateOf(false) }
+    // Set once the game has been started straight from the scan: coming back to this screen later
+    // shows the list again instead of relaunching the game over and over.
+    var launched by remember { mutableStateOf(false) }
     if (licenses) {
         LicensesScreen(onBack = { licenses = false })
         return
@@ -171,6 +218,12 @@ fun Launcher() {
         val found = withContext(Dispatchers.IO) { Games.scan(r) }
         root = r
         games = found
+        // Straight into the game: one game found means no list to show, it just starts (several
+        // games still need the list to choose from, and none means the instructions below).
+        if (found.size == 1 && !launched) {
+            launched = true
+            play(context, found[0])
+        }
     }
 
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -183,6 +236,11 @@ fun Launcher() {
                     val n = games?.size ?: 0
                     Text(if (n == 1) "1 game" else "$n games")
                 },
+                colors = TopAppBarDefaults.largeTopAppBarColors(
+                    containerColor = Color.Black,
+                    titleContentColor = Color.White,
+                    actionIconContentColor = Color.White,
+                ),
                 actions = {
                     IconButton(onClick = { licenses = true }) { Icon(Icons.Rounded.Info, contentDescription = "Licenses") }
                     IconButton(onClick = { refreshes++ }) { Icon(Icons.Rounded.Refresh, contentDescription = "Refresh") }
@@ -241,19 +299,21 @@ fun GameIcon(game: Game, size: Dp, modifier: Modifier = Modifier) {
         Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop,
             modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.24f)))
     } else {
-        val shape: Shape = MaterialShapes.Cookie9Sided.toShape()
-        Box(modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {
-            Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        Box(modifier.size(size).background(Color.Black).border(2.dp, Color.White, RectangleShape), Alignment.Center) {
+            Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = Color.White,
                 modifier = Modifier.size(size * 0.46f))
         }
     }
 }
 
+// The game as a tile: a white-bordered box on black, as the game's own menus draw them.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GridTile(game: Game, onClick: () -> Unit, onLongClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(28.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(8.dp),
+        Modifier.background(Color.Black)
+            .border(2.dp, Color.White, RectangleShape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f), Alignment.Center) { GameIcon(game, maxWidth * 0.92f) }
@@ -266,7 +326,7 @@ fun GridTile(game: Game, onClick: () -> Unit, onLongClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ListRow(game: Game, onClick: () -> Unit, onLongClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = RectangleShape, color = Color.Black, border = BorderStroke(2.dp, Color.White)) {
         ListItem(
             modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -279,6 +339,8 @@ fun ListRow(game: Game, onClick: () -> Unit, onLongClick: () -> Unit) {
     }
 }
 
+// The empty state as the game draws its own messages: a white-bordered box on black, lines
+// prefixed with "* ".
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: () -> Unit) {
@@ -287,23 +349,28 @@ fun EmptyState(modifier: Modifier, root: File?, access: Boolean, onAskAccess: ()
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.size(120.dp).clip(MaterialShapes.Sunny.toShape()).background(MaterialTheme.colorScheme.tertiaryContainer),
-            Alignment.Center) {
-            Icon(Icons.Rounded.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.size(52.dp))
-        }
-        Spacer(Modifier.height(24.dp))
-        Text("No games yet", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
-        Text("Copy the game files (data.win and the .ogg music files) into:", textAlign = TextAlign.Center)
-        Text(root?.path ?: "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-        if (!access) {
-            Spacer(Modifier.height(20.dp))
-            Text("To use the UnderDroid folder on internal storage instead, allow All files access.",
-                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+        Column(
+            Modifier.fillMaxWidth().background(Color.Black).border(4.dp, Color.White, RectangleShape).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("* No games yet", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onAskAccess) { Text("Allow file access") }
+            Text("* First time here? Put the game's files in this folder:", textAlign = TextAlign.Center)
+            Text(root?.path ?: "", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFD84D),
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            Spacer(Modifier.height(10.dp))
+            Text("* The folder needs the game's data.win and its .ogg music files, all together in it. Make the folder if it is not there yet.",
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+            Text("* Then tap Refresh at the top: the game shows up and starts right away.",
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 6.dp))
+            if (!access) {
+                Spacer(Modifier.height(20.dp))
+                Text("* To use the UnderDroid folder on internal storage instead, allow All files access.",
+                    textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onAskAccess) { Text("Allow file access") }
+            }
         }
     }
 }

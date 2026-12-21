@@ -5,10 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -45,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -158,28 +164,39 @@ class MenuInfo(
     }
 }
 
+// The menu as the game draws its own messages: a white-bordered box on black, over the paused game.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameMenu(info: MenuInfo, onClose: (exit: Boolean) -> Unit) {
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var controller by remember { mutableStateOf<Int?>(null) }
     var editing by remember { mutableStateOf<MenuButton?>(null) }
-    ModalBottomSheet(onDismissRequest = { onClose(false) }, sheetState = sheet) {
-        BackHandler(enabled = controller != null) { if (editing != null) editing = null else controller = null }
-        LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
-            val c = controller
-            val b = editing
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.BottomCenter) {
+        BackHandler {
             when {
-                b != null -> buttonPage(info, b, onBack = { editing = null })
-                c != null -> controllerPage(info, c, onEdit = { editing = it }, onBack = { controller = null })
-                else -> mainPage(info, onPick = { controller = it }, onClose = onClose)
+                editing != null -> editing = null
+                controller != null -> controller = null
+                else -> onClose(false)
+            }
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding()
+                .background(Color.Black).border(4.dp, Color.White, RectangleShape),
+        ) {
+            LazyColumn(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                val c = controller
+                val b = editing
+                when {
+                    b != null -> buttonPage(info, b, onBack = { editing = null })
+                    c != null -> controllerPage(info, c, onEdit = { editing = it }, onBack = { controller = null })
+                    else -> mainPage(info, onPick = { controller = it }, onClose = onClose)
+                }
             }
         }
     }
 }
 
 private fun LazyListScope.sectionTitle(text: String) = item {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+    Text("* $text", style = MaterialTheme.typography.titleSmall, color = Color.White,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp))
 }
 

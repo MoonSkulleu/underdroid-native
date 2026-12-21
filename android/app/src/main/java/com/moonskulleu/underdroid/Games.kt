@@ -70,9 +70,10 @@ object Games {
     }
 
     // How the in-game menu opens (menu_shortcut, read by the runner's GameMenu.cpp): ini value, label.
+    // "Start + Select only" is gone: without Start and Select on the pad there was no way back in.
     val SHORTCUTS = listOf("button" to "Floating button", "fingers" to "Three-finger tap",
-        "back" to "Back button", "none" to "Start + Select only")
-    fun shortcut(game: Game): String = readIni(game.dir)["menu_shortcut"] ?: "button"
+        "back" to "Back button")
+    fun shortcut(game: Game): String = readIni(game.dir)["menu_shortcut"]?.takeIf { it != "none" } ?: "button"
     fun setShortcut(game: Game, value: String) = writeIniKey(game.dir, "menu_shortcut", value.takeIf { it != "button" })
 
     private fun readIni(dir: File): Map<String, String> {

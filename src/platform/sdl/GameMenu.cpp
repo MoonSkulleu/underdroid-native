@@ -78,12 +78,14 @@ const char* const kShortcutNames[GameMenu::SHORTCUT_COUNT] = {"button", "fingers
 const char* const kShortcutLabels[GameMenu::SHORTCUT_COUNT] = {"FLOATING BUTTON", "THREE FINGERS", "BACK BUTTON",
                                                                "START + SELECT"};
 
-// The shortcuts a target offers: Android has a back button.
+// The shortcuts a target offers: Android has a back button. Start + Select only is offered
+// nowhere — the pad draws no Start or Select, so a player who picked it could not get back in.
 bool shortcutOffered(int s) {
+    if (s < 0 || s >= GameMenu::SHORTCUT_COUNT || s == GameMenu::CONTROLLER_ONLY) return false;
 #ifdef __ANDROID__
-    return s >= 0 && s < GameMenu::SHORTCUT_COUNT;
+    return true;
 #else
-    return s >= 0 && s < GameMenu::SHORTCUT_COUNT && s != GameMenu::BACK_BUTTON;
+    return s != GameMenu::BACK_BUTTON;
 #endif
 }
 
@@ -589,21 +591,24 @@ void GameMenu::draw(Renderer& r, int w, int h) {
     if (!open && !buttonVisible) return;
     if (!painter || painterOwner != &r) painter = std::make_unique<Painter>(r), painterOwner = &r;
     Painter& p = *painter;
-    const uint32_t white = rgb(255, 255, 255), black = rgb(0, 0, 0), panel = rgb(28, 30, 36),
-                   hi = rgb(70, 110, 200), dim = rgb(150, 155, 165), accent = rgb(255, 200, 80);
-    if (!open) {
+    // The game's own message boxes: black on black, white outline, the selection and the tick in
+    // the red of the heart.
+    const uint32_t white = rgb(255, 255, 255), black = rgb(0, 0, 0), red = rgb(255, 40, 40),
+                   hi = red, dim = rgb(150, 155, 165), accent = red;
+    if (!open) {  // the floating button: a pixel square with the menu lines in it
         double cx, cy, rad;
         buttonPlace(w, h, input->touchPad.inset, cx, cy, rad);
-        p.circle(cx, cy, rad, black, onButton ? 0.55 : 0.3);
-        p.ring(cx, cy, rad, std::max(1.0, rad * 0.06), white, 0.45);
-        double bw = rad * 0.9, bh = std::max(1.0, rad * 0.12);
-        for (int i = -1; i <= 1; i++) p.rect(cx - bw / 2, cy + i * rad * 0.3 - bh / 2, bw, bh, white, 0.7);
+        double side = 1.4 * rad, x = cx - side / 2, y = cy - side / 2, t = std::max(2.0, rad * 0.09);
+        p.rect(x, y, side, side, onButton ? red : black, onButton ? 0.75 : 0.45);
+        p.frame(x, y, side, side, t, white, 0.95);
+        double bw = side * 0.5, bh = std::max(1.0, side * 0.09);
+        for (int i = -1; i <= 1; i++) p.rect(cx - bw / 2, cy + i * side * 0.24 - bh / 2, bw, bh, white, 0.9);
         return;
     }
     auto rows = buildRows(*this, *input);
     Geometry g = geometry(w, h, input->touchPad.inset, rows.size());
     p.rect(0, 0, w, h, black, 0.55);
-    p.rect(g.x, g.y, g.w, g.h, panel, 0.94);
+    p.rect(g.x, g.y, g.w, g.h, black, 0.96);
     std::string title = page == MAIN      ? "Paused"
                         : page == PLAYERS ? "Controls"
                         : page == CONTROLS ? "Controller " + std::to_string(player + 1)
@@ -632,11 +637,14 @@ void GameMenu::draw(Renderer& r, int w, int h) {
             p.text(g.x + g.w - 4 * g.px - Painter::textWidth(v, g.px), ty, g.px, v, row.changed ? accent : dim, 1.0);
         }
     }
+    // The white outline over the rows: the selected row's red bar stops at it, as the game draws
+    // its boxes.
+    p.frame(g.x, g.y, g.w, g.h, g.px, white, 1.0);
     if (rows.size() > static_cast<size_t>(g.visibleRows)) {  // scroll position
         double track = g.h - g.titleH, frac = g.visibleRows / static_cast<double>(rows.size());
         double maxScroll = static_cast<double>(rows.size()) - g.visibleRows;
         double barH = track * frac, barY = g.y + g.titleH + (track - barH) * (scroll / maxScroll);
-        p.rect(g.x + g.w - 1.5 * g.px, barY, g.px, barH, white, 0.35);
+        p.rect(g.x + g.w - 2.5 * g.px, barY, g.px, barH, white, 0.55);
     }
 }
 

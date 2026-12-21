@@ -6,6 +6,27 @@
 
 [![Latest release](https://img.shields.io/github/v/release/KliffDesaix/gmrunner?include_prereleases)](https://github.com/KliffDesaix/gmrunner/releases)
 
+## UnderDroid on Android: first run
+
+1. Install the APK and open **UnderDroid** — allow **All files access** when Android asks; that
+   is what lets the app read the game folder below.
+2. Copy the game's files **into this folder** (create it with a file manager if it does not exist
+   yet):
+
+   ```
+   /storage/emulated/0/UnderDroid
+   ```
+
+   The folder needs the game's `data.win` and its `.ogg` music files, all together inside it. A
+   subfolder per game works too (`UnderDroid/Undertale/`). Without storage access the app falls
+   back to its own folder and shows that path on screen.
+3. Return to the app: with a single game found it **starts right away**; several games show a
+   list to choose from; none shows these instructions on screen.
+
+In play, the floating button in the corner (or Start + Select on a controller) opens the in-game
+menu: the on-screen controls, the per-controller button mapping and **Exit game**, which closes
+the whole app. Licenses and credits are under the info icon in the launcher.
+
 An open-source runner for GameMaker games compiled to bytecode (`data.win`), aimed at
 running them as native Nintendo Switch homebrew, on Android and iOS, and on Linux handhelds
 through PortMaster, with a desktop build (macOS/Linux/Windows) for development and testing.

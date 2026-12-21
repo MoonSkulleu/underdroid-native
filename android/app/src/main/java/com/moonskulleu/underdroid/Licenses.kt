@@ -39,6 +39,7 @@ private data class Component(val name: String, val license: String, val file: St
 
 private val components = listOf(
     Component("gmrunner (the UnderDroid native engine)", "GNU GPL version 3 or later", "GPL-3.0.txt"),
+    Component("Pixelify Sans (the app's font)", "SIL Open Font License 1.1", "OFL.txt"),
     Component("SDL2", "zlib License", "SDL2.txt"),
     Component("GameMaker HTML5 runner (YoYo Games)", "Apache License 2.0", "gamemaker-html5.txt"),
     Component("stb_image, stb_truetype, stb_vorbis", "MIT License or public domain", "stb.txt"),

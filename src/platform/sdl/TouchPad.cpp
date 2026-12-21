@@ -1,7 +1,9 @@
-// On-screen controller for touchscreens: an 8-way d-pad bottom left, the four face buttons in
-// GameMaker's positions bottom right (gp_face1 at the bottom), L and R in the top corners, and
-// Select / Start at the bottom centre (above the rest in portrait). Fingers can slide between buttons.
+// On-screen controller for touchscreens: a pixel d-pad bottom left (a white-outlined cross that
+// lights red under the thumb) and the game's three thumb keys bottom right as white-outlined
+// squares labelled with the key they press — the classic three-button layout, drawn as the game
+// draws its own boxes. Fingers can slide between buttons.
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 #include "platform/sdl/Host.h"
@@ -130,25 +132,36 @@ void TouchPad::draw(Renderer& r, int w, int h) {
     if (!visible) return;
     if (!painter || painterOwner != &r) painter = std::make_unique<Painter>(r), painterOwner = &r;
     Painter& p = *painter;
-    const uint32_t white = rgb(255, 255, 255), dark = rgb(0, 0, 0);
+    // Pixel look, as the game draws its own boxes: white outline, black inside, the pressed part
+    // in red — no round shapes anywhere.
+    const uint32_t white = rgb(255, 255, 255), black = rgb(0, 0, 0), red = rgb(255, 40, 40);
     for (auto& c : layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr)) {
-        if (c.button < 0) {  // d-pad: a cross on a disc, the pressed arms lit
-            p.circle(c.x, c.y, c.r, dark, 0.25);
-            double a = c.r * 0.34, l = c.r * 0.86;
-            p.rect(c.x - l, c.y - a / 2, 2 * l, a, white, 0.30);
-            p.rect(c.x - a / 2, c.y - l, a, 2 * l, white, 0.30);
+        const double t = std::max(2.0, c.r * 0.09);  // outline thickness, in pixels
+        if (c.button < 0) {  // d-pad: a pixel cross, the arm under the thumb lighting up red
+            double a = c.r * 0.62, l = c.r * 0.92;
+            p.rect(c.x - l - t, c.y - a / 2 - t, 2 * l + 2 * t, a + 2 * t, white, 0.9);
+            p.rect(c.x - a / 2 - t, c.y - l - t, a + 2 * t, 2 * l + 2 * t, white, 0.9);
+            p.rect(c.x - l, c.y - a / 2, 2 * l, a, black, 0.55);
+            p.rect(c.x - a / 2, c.y - l, a, 2 * l, black, 0.55);
             const double ax[4] = {-1, 1, 0, 0}, ay[4] = {0, 0, -1, 1};
-            for (int k = 0; k < 4; k++)
-                if (down[kDpadButtons[k]])
-                    p.rect(c.x + ax[k] * l * 0.55 - a / 2, c.y + ay[k] * l * 0.55 - a / 2, a, a, white, 0.6);
+            for (int k = 0; k < 4; k++) {
+                if (!down[kDpadButtons[k]]) continue;
+                double hw = ax[k] ? l - t : a - 2 * t, hh = ay[k] ? l - t : a - 2 * t;
+                double hx = ax[k] > 0 ? c.x : (ax[k] < 0 ? c.x - l + t : c.x - a / 2 + t);
+                double hy = ay[k] > 0 ? c.y : (ay[k] < 0 ? c.y - l + t : c.y - a / 2 + t);
+                p.rect(hx, hy, hw, hh, red, 0.9);
+            }
             continue;
         }
         bool on = down[c.button];
-        p.circle(c.x, c.y, c.r, on ? white : dark, on ? 0.45 : 0.25);
-        p.ring(c.x, c.y, c.r, std::max(1.0, c.r * 0.08), white, 0.45);
-        size_t n = c.label.size();
-        double px = std::max(1.0, std::floor(std::min(c.r * 0.1, 1.5 * c.r / (6.0 * n))));
-        p.textCentered(c.x, c.y, px, c.label, white, on ? 0.9 : 0.6);
+        double side = 1.7 * c.r, x = c.x - side / 2, y = c.y - side / 2;
+        p.rect(x, y, side, side, on ? red : black, on ? 0.9 : 0.55);
+        p.frame(x, y, side, side, t, white, 0.9);
+        std::string label = c.label;
+        for (char& ch : label) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        size_t n = label.size();
+        double px = std::max(1.0, std::floor(std::min(side * 0.3, 1.5 * side / (6.0 * n))));
+        p.textCentered(c.x, c.y, px, label, white, 1.0);
     }
 }
 
