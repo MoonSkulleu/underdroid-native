@@ -1,0 +1,11 @@
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/sdl_headers_copy.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/SDL2main.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/SDL2.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/SDL2_test.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/uninstall.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/edit_cache.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/rebuild_cache.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/list_install_components.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/install.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/install/local.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-sdl/CMakeFiles/install/strip.dir

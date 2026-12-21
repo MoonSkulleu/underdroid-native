@@ -355,13 +355,18 @@ void Buttons::route(Runner& rt, int source, int button, bool down) {
     if (as == 0) return;
     const ButtonMap& m = maps[as - 1];
     if (!down) as = 0;
-    for (int gp : m.pad[button]) {
-        int& n = padCount[pad][gp];
-        n = std::max(0, n + (down ? 1 : -1));
-        rt.input.padButton(pad, gp, n > 0);
-    }
+    // A touch acts as the keyboard when the game reads it (the way a phone's overlay does, as in
+    // Winlator), and as the gamepad only for games that read no keyboard — so a game that listens
+    // to the pad never hears the same press twice, and one that ignores the pad still gets the key.
+    bool touchKeys = source == kOnScreen && m.readsKeyboard && !m.keys[button].empty();
+    if (!touchKeys)
+        for (int gp : m.pad[button]) {
+            int& n = padCount[pad][gp];
+            n = std::max(0, n + (down ? 1 : -1));
+            rt.input.padButton(pad, gp, n > 0);
+        }
     bool& t = typed[source][button];
-    if (down && !typesKeys(rt, pad, m, button)) return;
+    if (down && !touchKeys && !typesKeys(rt, pad, m, button)) return;
     if (t == down) return;
     t = down;
     for (int vk : m.keys[button]) key(rt, vk, down);

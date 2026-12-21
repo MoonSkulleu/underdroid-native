@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file,CMakeFiles/gmdump.dir/link.d CMakeFiles/gmdump.dir/tools/gmdump.cpp.o -o gmdump  libgmcore.a /usr/lib/x86_64-linux-gnu/libbz2.so

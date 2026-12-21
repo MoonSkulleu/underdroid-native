@@ -1,0 +1,5 @@
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host/CMakeFiles/gmcore.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host/CMakeFiles/gmdump.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host/CMakeFiles/gmrunner.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host/CMakeFiles/edit_cache.dir
+/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host/CMakeFiles/rebuild_cache.dir

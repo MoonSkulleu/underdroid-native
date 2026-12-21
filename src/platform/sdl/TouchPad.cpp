@@ -15,35 +15,31 @@ namespace {
 struct Control {
     int button;  // GP_*, or -1 for the d-pad
     double x, y, r;
-    const char* label;
+    std::string label;
 };
 
 // inset: left, top, right, bottom edges the controls stay clear of (notch, camera, home indicator).
-// Only the buttons that do something in the game (`shown`, by GP_*) are laid out.
-std::vector<Control> layout(int w, int h, const double inset[4], const bool* shown) {
+// What a phone needs and nothing else: the d-pad bottom left, and the game's three thumb keys
+// bottom right (confirm under, cancel and the extra key above), each labelled with the key it
+// presses — the classic three-button layout, as in the Winlator Undertale profile.
+std::vector<Control> layout(int w, int h, const double inset[4], const ButtonMap* map) {
     double s = std::min(w, h), m = 0.05 * s;
-    double R = 0.15 * s, rb = 0.068 * s, d = 0.115 * s;
-    double x0 = inset[0], y0 = inset[1], x1 = w - inset[2], y1 = h - inset[3];
-    double fx = x1 - m - d - rb, fy = y1 - m - d - rb;
-    // Select / Start at the bottom centre, or in portrait (no room between the thumbs) above them.
-    double sy = x1 - x0 < y1 - y0 ? y1 - m - 0.43 * s : y1 - m - 0.035 * s;
-    std::vector<Control> all = {
-        {-1, x0 + m + R, y1 - m - R, R, ""},
-        {GP_FACE1, fx, fy + d, rb, "A"},
-        {GP_FACE2, fx + d, fy, rb, "B"},
-        {GP_FACE3, fx - d, fy, rb, "X"},
-        {GP_FACE4, fx, fy - d, rb, "Y"},
-        {GP_SHOULDERL, x0 + m + 0.06 * s, y0 + m + 0.06 * s, 0.06 * s, "L"},
-        {GP_SHOULDERR, x1 - m - 0.06 * s, y0 + m + 0.06 * s, 0.06 * s, "R"},
-        {GP_SELECT, (x0 + x1) / 2 - 0.09 * s, sy, 0.045 * s, "SEL"},
-        {GP_START, (x0 + x1) / 2 + 0.09 * s, sy, 0.045 * s, "START"},
+    double R = 0.15 * s, rb = 0.058 * s;
+    double x0 = inset[0], x1 = w - inset[2], y1 = h - inset[3];
+    auto onScreen = [&](int b) { return !map || map->onScreen[b]; };
+    auto label = [&](int b) -> std::string {
+        if (map && !map->keys[b].empty()) return keyName(map->keys[b][0]);
+        return buttonName(b);
     };
-    if (!shown) return all;
-    std::vector<Control> cs;
-    for (auto& c : all)
-        if (c.button >= 0 ? shown[c.button] : shown[GP_PADU] || shown[GP_PADD] || shown[GP_PADL] || shown[GP_PADR])
-            cs.push_back(c);
-    return cs;
+    std::vector<Control> all;
+    if (onScreen(GP_PADU) || onScreen(GP_PADD) || onScreen(GP_PADL) || onScreen(GP_PADR))
+        all.push_back({-1, x0 + m + R, y1 - m - R, R, ""});
+    double right = x1 - m - rb, left = right - 0.22 * s;
+    double top = y1 - m - rb - 0.15 * s, bottom = y1 - m - rb;
+    if (onScreen(GP_FACE4)) all.push_back({GP_FACE4, left, top, rb, label(GP_FACE4)});
+    if (onScreen(GP_FACE2)) all.push_back({GP_FACE2, right, top, rb, label(GP_FACE2)});
+    if (onScreen(GP_FACE1)) all.push_back({GP_FACE1, (left + right) / 2, bottom, rb, label(GP_FACE1)});
+    return all;
 }
 
 // Which control a point is on (generous margins: thumbs are imprecise), or -1.
@@ -77,7 +73,7 @@ TouchPad::~TouchPad() = default;
 
 bool TouchPad::handleFinger(const SDL_TouchFingerEvent& e, Runner& rt, int w, int h) {
     if (!visible) return false;
-    auto cs = layout(w, h, inset, buttons ? buttons->maps[0].onScreen : nullptr);
+    auto cs = layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr);
     double x = e.x * w, y = e.y * h;
     Finger* f = nullptr;
     for (auto& fi : fingers)
@@ -135,7 +131,7 @@ void TouchPad::draw(Renderer& r, int w, int h) {
     if (!painter || painterOwner != &r) painter = std::make_unique<Painter>(r), painterOwner = &r;
     Painter& p = *painter;
     const uint32_t white = rgb(255, 255, 255), dark = rgb(0, 0, 0);
-    for (auto& c : layout(w, h, inset, buttons ? buttons->maps[0].onScreen : nullptr)) {
+    for (auto& c : layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr)) {
         if (c.button < 0) {  // d-pad: a cross on a disc, the pressed arms lit
             p.circle(c.x, c.y, c.r, dark, 0.25);
             double a = c.r * 0.34, l = c.r * 0.86;
@@ -150,7 +146,7 @@ void TouchPad::draw(Renderer& r, int w, int h) {
         bool on = down[c.button];
         p.circle(c.x, c.y, c.r, on ? white : dark, on ? 0.45 : 0.25);
         p.ring(c.x, c.y, c.r, std::max(1.0, c.r * 0.08), white, 0.45);
-        size_t n = std::string(c.label).size();
+        size_t n = c.label.size();
         double px = std::max(1.0, std::floor(std::min(c.r * 0.1, 1.5 * c.r / (6.0 * n))));
         p.textCentered(c.x, c.y, px, c.label, white, on ? 0.9 : 0.6);
     }

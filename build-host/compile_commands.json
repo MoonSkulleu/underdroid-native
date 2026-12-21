@@ -1,0 +1,326 @@
+[
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/data/DataWin.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/data/DataWin.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/data/DataWin.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/data/DataWin.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/vm/Bytecode.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/Bytecode.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/Bytecode.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/vm/Bytecode.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/vm/Value.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/Value.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/Value.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/vm/Value.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/vm/VM.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/VM.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/vm/VM.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/vm/VM.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/render/GL.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/render/GL.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/render/GL.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/render/GL.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/render/Renderer.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/render/Renderer.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/render/Renderer.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/render/Renderer.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/Runner.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Runner.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Runner.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Runner.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/Collision.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Collision.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Collision.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Collision.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/BuiltinVars.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/BuiltinVars.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/BuiltinVars.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/BuiltinVars.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -Wno-sign-compare -Wno-unused-but-set-variable -Wno-unused-variable -Wno-missing-field-initializers -o CMakeFiles/gmcore.dir/src/runtime/Graphics.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Graphics.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Graphics.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Graphics.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/TrueType.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/TrueType.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/TrueType.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/TrueType.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -Wno-sign-compare -Wno-unused-but-set-variable -Wno-unused-variable -Wno-missing-field-initializers -Wno-maybe-uninitialized -o CMakeFiles/gmcore.dir/src/runtime/Audio.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Audio.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Audio.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Audio.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/Filters.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Filters.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Filters.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Filters.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/Core.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Core.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Core.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/Core.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/Ds.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Ds.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Ds.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/Ds.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/InstanceLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/InstanceLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/InstanceLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/InstanceLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/DrawLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/DrawLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/DrawLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/DrawLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/AudioInputLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/AudioInputLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/AudioInputLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/AudioInputLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/FileLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/FileLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/FileLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/FileLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/ParticleLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ParticleLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ParticleLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/ParticleLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/Gms2Lib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Gms2Lib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/Gms2Lib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/Gms2Lib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/JsonLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/JsonLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/JsonLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/JsonLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/BufferLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/BufferLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/BufferLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/BufferLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/LayerLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/LayerLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/LayerLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/LayerLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/MiscLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/MiscLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/MiscLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/MiscLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/ArrayLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ArrayLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ArrayLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/ArrayLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/TimeLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/TimeLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/TimeLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/TimeLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/VertexLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/VertexLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/VertexLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/VertexLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/SpriteLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SpriteLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SpriteLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/SpriteLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/AnimCurveLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/AnimCurveLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/AnimCurveLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/AnimCurveLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/SequenceLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SequenceLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SequenceLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/SequenceLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/DateLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/DateLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/DateLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/DateLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/VideoLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/VideoLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/VideoLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/VideoLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/ExtEmuLib.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ExtEmuLib.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/ExtEmuLib.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/ExtEmuLib.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/Video.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Video.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/Video.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/Video.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/runtime/lib/SkeletonStub.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SkeletonStub.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/runtime/lib/SkeletonStub.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/runtime/lib/SkeletonStub.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/util/Bzip2.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Bzip2.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Bzip2.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/util/Bzip2.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/util/BuiltinFonts.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/BuiltinFonts.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/BuiltinFonts.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/util/BuiltinFonts.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/util/Image.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Image.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Image.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/util/Image.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_FONT_DIR=\"\\\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party/liberation-fonts\\\"\" -DGMR_LIBBZ2 -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmcore.dir/src/util/Hash.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Hash.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/util/Hash.cpp",
+  "output": "CMakeFiles/gmcore.dir/src/util/Hash.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmdump.dir/tools/gmdump.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/tools/gmdump.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/tools/gmdump.cpp",
+  "output": "CMakeFiles/gmdump.dir/tools/gmdump.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Main.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Main.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Main.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Main.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Options.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Options.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Options.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Options.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Files.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Files.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Files.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Files.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/SdlPlatform.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/SdlPlatform.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/SdlPlatform.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/SdlPlatform.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Buttons.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Buttons.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Buttons.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Buttons.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/GameMenu.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/GameMenu.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/GameMenu.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/GameMenu.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/HostInput.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/HostInput.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/HostInput.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/HostInput.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/DevTools.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/DevTools.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/DevTools.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/DevTools.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Ui.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Ui.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Ui.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Ui.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/Picker.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Picker.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/Picker.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/Picker.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/TouchPad.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TouchPad.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TouchPad.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/TouchPad.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/TargetDesktop.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TargetDesktop.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TargetDesktop.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/TargetDesktop.cpp.o"
+},
+{
+  "directory": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/build-host",
+  "command": "/usr/bin/c++ -DGMR_VERSION=\\\"0.3.1\\\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src\" -I\"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/third_party\" -isystem /usr/include/SDL2 -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \"-ffile-prefix-map=/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/=\" -o CMakeFiles/gmrunner.dir/src/platform/sdl/TargetHandheld.cpp.o -c \"/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TargetHandheld.cpp\"",
+  "file": "/home/vitor_kuhn/Documentos/Projeto Padrão/underdroid-native/src/platform/sdl/TargetHandheld.cpp",
+  "output": "CMakeFiles/gmrunner.dir/src/platform/sdl/TargetHandheld.cpp.o"
+}
+]
