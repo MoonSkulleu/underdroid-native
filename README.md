@@ -2,7 +2,7 @@
 
 > **UnderDroid native engine** — this repository is **[MoonSkulleu/underdroid-native](https://github.com/MoonSkulleu/underdroid-native)**, a rebranded build of **[KliffDesaix/gmrunner](https://github.com/KliffDesaix/gmrunner)** (GPL-3.0) used by the **UnderDroid** Android launcher for UNDERTALE.
 >
-> Changes over upstream: application id `com.moonskulleu.underdroid`, app name and icon (UnderDroid), the game folder moved to `/storage/emulated/0/UnderDroid`, the game's files accepted straight in that folder, and the in-app texts/credits. Everything else — VM, graphics, audio, input, launcher — is upstream's work. Upstream is not affiliated with this project.
+> Changes over upstream: application id `com.moonskulleu.underdroid`, app name and icon (UnderDroid), the game folder moved to `/storage/emulated/0/UnderDroid`, the game's files accepted straight in that folder, the in-app texts/credits, and input fixes so any physical controller (Xbox, PlayStation, iPEGA, 8BitDo…) works on Android — including pads Android cannot identify (the `Android_AddJoystick` fix, applied to the unpacked SDL2 by `CMakeLists.txt`, plus the default controller mapping in `Main.cpp`). Everything else — VM, graphics, audio, input, launcher — is upstream's work. Upstream is not affiliated with this project.
 
 [![Latest release](https://img.shields.io/github/v/release/KliffDesaix/gmrunner?include_prereleases)](https://github.com/KliffDesaix/gmrunner/releases)
 
@@ -22,6 +22,10 @@
    back to its own folder and shows that path on screen.
 3. Return to the app: with a single game found it **starts right away**; several games show a
    list to choose from; none shows these instructions on screen.
+4. *Optional — physical controller:* pair the pad (Bluetooth or USB) **in gamepad mode**; Xbox,
+   PlayStation, iPEGA, 8BitDo and most others work out of the box. A pad that pairs as a
+   keyboard (some iPEGA modes) must be switched to its gamepad/X-input mode first. The on-screen
+   controls step aside while a pad is connected, and Start + Select opens the in-game menu.
 
 In play, the floating button in the corner (or Start + Select on a controller) opens the in-game
 menu: the on-screen controls, the per-controller button mapping and **Exit game**, which closes

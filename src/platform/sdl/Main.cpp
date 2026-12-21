@@ -273,6 +273,16 @@ int runOnce(int argc, char** argv) {
         targetFinish(0, true);
         return 1;
     }
+#ifdef __ANDROID__
+    // Pads Android can't identify (cheap iPEGA-style Bluetooth ones, odd brands) still open as a
+    // standard controller: on Android a raw button number is the one keycode_to_SDL() gave it, so
+    // this identity mapping makes every pad's buttons, d-pad and sticks reach the game the same
+    // way an Xbox or PlayStation pad's do. Added before the first device is detected.
+    SDL_GameControllerAddMapping(
+        "default,a:b0,b:b1,x:b2,y:b3,back:b4,guide:b5,start:b6,leftstick:b7,rightstick:b8,"
+        "leftshoulder:b9,rightshoulder:b10,dpup:b11,dpdown:b12,dpleft:b13,dpright:b14,"
+        "leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:a4,righttrigger:a5");
+#endif
 
     SdlPlatform platform;
     platform.rotate = opt.rotate;

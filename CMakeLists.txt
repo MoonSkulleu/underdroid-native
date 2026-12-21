@@ -141,6 +141,37 @@ if(ANDROID OR IOS)
   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2/CMakeLists.txt)
     message(FATAL_ERROR "Unpack the SDL2 source release into third_party/SDL2 (see docs/MOBILE.md)")
   endif()
+  # third_party/SDL2 is unpacked from its source release and not tracked in git, so the
+  # UnderDroid Android input fix is applied here instead. Pads Android cannot query any key from
+  # (cheap Bluetooth ones, iPEGA and friends) used to be added with zero buttons: every press was
+  # then dropped inside SDL and no mapping was guessed for the device, so the pad did nothing in
+  # the game. A device with a joystick source is a pad: assume the standard button set instead.
+  if(ANDROID)
+    set(GMR_SDL_JOY_FILE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2/src/joystick/android/SDL_sysjoystick.c")
+    if(EXISTS "${GMR_SDL_JOY_FILE}")
+      file(READ "${GMR_SDL_JOY_FILE}" GMR_SDL_JOY_SRC)
+      string(FIND "${GMR_SDL_JOY_SRC}" "UnderDroid: pads Android cannot query" GMR_SDL_JOY_HAS_FIX)
+      if(GMR_SDL_JOY_HAS_FIX EQUAL -1)
+        set(GMR_SDL_JOY_ANCHOR "    if (nhats > 0) {")
+        string(FIND "${GMR_SDL_JOY_SRC}" "${GMR_SDL_JOY_ANCHOR}" GMR_SDL_JOY_ANCHOR_AT)
+        if(GMR_SDL_JOY_ANCHOR_AT EQUAL -1)
+          message(WARNING "UnderDroid: anchor not found in SDL's Android joystick driver; physical controllers may not work")
+        else()
+          string(REPLACE "${GMR_SDL_JOY_ANCHOR}" [[    /* UnderDroid: pads Android cannot query any key from (cheap Bluetooth ones, iPEGA
+     * and friends) used to leave the device with zero buttons: every press was then dropped
+     * inside SDL and no mapping was guessed for it, so the pad did nothing in the game. A
+     * device with a joystick source is a pad: assume the standard button set instead. */
+    if (button_mask == 0) {
+        button_mask = 0xFFFFFFFF;
+    }
+
+    if (nhats > 0) {]] GMR_SDL_JOY_SRC "${GMR_SDL_JOY_SRC}")
+          file(WRITE "${GMR_SDL_JOY_FILE}" "${GMR_SDL_JOY_SRC}")
+          message(STATUS "UnderDroid: Android controller fix applied to third_party/SDL2")
+        endif()
+      endif()
+    endif()
+  endif()
   set(SDL_TEST OFF CACHE BOOL "" FORCE)
   if(ANDROID)
     set(SDL_SHARED ON CACHE BOOL "" FORCE)   # SDLActivity loads libSDL2.so and libmain.so
