@@ -105,8 +105,11 @@ bool TouchPad::handleFinger(const SDL_TouchFingerEvent& e, Runner& rt, int w, in
     bool want[GP_BUTTON_COUNT] = {};
     for (size_t i = 0; i < 10; i++) {
         if (!fingers[i].used) continue;
+        // The layout can shrink while a finger is down (a button's on-screen flags changed):
+        // an index past it would read a stray control and press a button from nowhere.
+        if (fingers[i].control < 0 || static_cast<size_t>(fingers[i].control) >= cs.size()) continue;
         const Control& c = cs[static_cast<size_t>(fingers[i].control)];
-        if (c.button >= 0) {
+        if (c.button >= 0 && c.button < GP_BUTTON_COUNT) {
             want[c.button] = true;
         } else {
             bool dirs[4];

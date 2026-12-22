@@ -179,20 +179,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_moonskulleu_underdroid_GameActivity_n
     gMenuResult = result;
 }
 
-bool targetShowMenu(const std::string& json) {
-    gMenuResult = -1;
-    auto* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
-    auto activity = static_cast<jobject>(SDL_AndroidGetActivity());
-    if (!env || !activity) return false;
-    jclass cls = env->GetObjectClass(activity);
-    jmethodID m = env->GetMethodID(cls, "showMenu", "(Ljava/lang/String;)Z");
-    jstring text = env->NewStringUTF(json.c_str());
-    bool shown = m && env->CallBooleanMethod(activity, m, text);
-    if (env->ExceptionCheck()) env->ExceptionClear(), shown = false;
-    env->DeleteLocalRef(text);
-    env->DeleteLocalRef(cls);
-    env->DeleteLocalRef(activity);
-    return shown;
+bool targetShowMenu(const std::string&) {
+    // The runner's own menu is the Android menu too: it is the Undertale-style one the game
+    // deserves, and it carries the Move controls / Touch size rows MenuActivity has no room for.
+    // (MenuActivity stays for a later, native version of those pages.)
+    return false;
 }
 
 int targetMenuResult() { return gMenuResult.load(); }

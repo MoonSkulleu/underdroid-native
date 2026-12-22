@@ -414,7 +414,12 @@ int runOnce(int argc, char** argv) {
         if (away()) {
             fprintf(stderr, "[run] in the background at frame %ld: paused\n", frame);
             if (audioDev) SDL_PauseAudioDevice(audioDev, 1);
+            // The system takes the touch away (a notification, the home gesture): let go of
+            // everything, or a button with no release stays held when the game comes back.
             input.touchPad.releaseAll(*rt);
+            input.buttons.releaseAll(*rt);
+            for (bool& u : input.fingerUsed) u = false;
+            input.menu.touches.clear();
             while (away() && !quit) {
                 if (SDL_WaitEventTimeout(&e, 100)) input.handleEvent(e, *rt, platform, opt, quit);
                 if (!targetFrame()) quit = true;

@@ -358,6 +358,7 @@ void GameMenu::show(Runner& rt, int byController) {
     input->buttons.releaseAll(rt);
     input->touchPad.releaseAll(rt);
     for (bool& u : input->fingerUsed) u = false;
+    touches.clear();  // fingers down before it opened must not count towards the three-finger way in
     rt.input.mouseButton(0, false);
     native = targetShowMenu(menuJson(*this, *input));
     fprintf(stderr, "[menu] open%s\n", native ? " (native)" : "");

@@ -95,6 +95,17 @@ void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platfor
          e.type == SDL_CONTROLLERAXISMOTION || e.type == SDL_JOYBUTTONDOWN || e.type == SDL_JOYBUTTONUP ||
          e.type == SDL_JOYAXISMOTION || e.type == SDL_JOYHATMOTION))
         return;
+    // Every finger, key and real mouse button that arrives, into gmrunner.log: a press from
+    // nowhere (ghost touch or key) shows up here with its position, before anything consumes it.
+    if (e.type == SDL_FINGERDOWN || e.type == SDL_FINGERUP)
+        fprintf(stderr, "[in] finger %s id=%lld touch=%llu x=%.3f y=%.3f\n",
+                e.type == SDL_FINGERDOWN ? "down" : "up", static_cast<long long>(e.tfinger.fingerId),
+                static_cast<unsigned long long>(e.tfinger.touchId), e.tfinger.x, e.tfinger.y);
+    else if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && !e.key.repeat)
+        fprintf(stderr, "[in] key %s sym=%d\n", e.type == SDL_KEYDOWN ? "down" : "up", e.key.keysym.sym);
+    else if ((e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEBUTTONUP) && e.button.which != SDL_TOUCH_MOUSEID)
+        fprintf(stderr, "[in] mouse %s button=%d x=%d y=%d\n",
+                e.type == SDL_MOUSEBUTTONDOWN ? "down" : "up", e.button.button, e.button.x, e.button.y);
     if (e.type == SDL_QUIT) {
         quit = true;
         return;
