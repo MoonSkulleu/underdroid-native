@@ -24,9 +24,12 @@ struct Control {
 // What a phone needs and nothing else: the d-pad bottom left, and the game's three thumb keys
 // bottom right (confirm under, cancel and the extra key above), each labelled with the key it
 // presses — the classic three-button layout, as in the Winlator Undertale profile.
-std::vector<Control> layout(int w, int h, const double inset[4], const ButtonMap* map) {
-    double s = std::min(w, h), m = 0.05 * s;
-    double R = 0.15 * s, rb = 0.058 * s;
+// scale (1.0 = default) resizes everything; dpadOff/btnOff move each cluster by a fraction of the
+// short screen side — the two knobs the menu's Controls page edits.
+std::vector<Control> layout(int w, int h, const double inset[4], const ButtonMap* map, double scale,
+                            const double dpadOff[2], const double btnOff[2]) {
+    double s = std::min(w, h), m = 0.05 * s * scale;
+    double R = 0.15 * s * scale, rb = 0.058 * s * scale;
     double x0 = inset[0], x1 = w - inset[2], y1 = h - inset[3];
     auto onScreen = [&](int b) { return !map || map->onScreen[b]; };
     auto label = [&](int b) -> std::string {
@@ -35,9 +38,9 @@ std::vector<Control> layout(int w, int h, const double inset[4], const ButtonMap
     };
     std::vector<Control> all;
     if (onScreen(GP_PADU) || onScreen(GP_PADD) || onScreen(GP_PADL) || onScreen(GP_PADR))
-        all.push_back({-1, x0 + m + R, y1 - m - R, R, ""});
-    double right = x1 - m - rb, left = right - 0.22 * s;
-    double top = y1 - m - rb - 0.15 * s, bottom = y1 - m - rb;
+        all.push_back({-1, x0 + m + R + dpadOff[0] * s, y1 - m - R + dpadOff[1] * s, R, ""});
+    double right = x1 - m - rb + btnOff[0] * s, left = right - 0.22 * s * scale;
+    double top = y1 - m - rb - 0.15 * s * scale + btnOff[1] * s, bottom = y1 - m - rb + btnOff[1] * s;
     if (onScreen(GP_FACE4)) all.push_back({GP_FACE4, left, top, rb, label(GP_FACE4)});
     if (onScreen(GP_FACE2)) all.push_back({GP_FACE2, right, top, rb, label(GP_FACE2)});
     if (onScreen(GP_FACE1)) all.push_back({GP_FACE1, (left + right) / 2, bottom, rb, label(GP_FACE1)});
@@ -75,7 +78,8 @@ TouchPad::~TouchPad() = default;
 
 bool TouchPad::handleFinger(const SDL_TouchFingerEvent& e, Runner& rt, int w, int h) {
     if (!visible) return false;
-    auto cs = layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr);
+    const double dOff[2] = {dpadX, dpadY}, bOff[2] = {btnX, btnY};
+    auto cs = layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr, scale, dOff, bOff);
     double x = e.x * w, y = e.y * h;
     Finger* f = nullptr;
     for (auto& fi : fingers)
@@ -128,6 +132,45 @@ void TouchPad::releaseAll(Runner& rt) {
         }
 }
 
+int TouchPad::hitCluster(double x, double y, int w, int h) const {
+    if (std::min(w, h) <= 0) return -1;
+    const double dOff[2] = {dpadX, dpadY}, bOff[2] = {btnX, btnY};
+    auto cs = layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr, scale, dOff, bOff);
+    int best = -1;
+    double bestD = 1e9;
+    for (size_t i = 0; i < cs.size(); i++) {  // twice the control: a thumb grabs from outside too
+        double dist = std::hypot(x - cs[i].x, y - cs[i].y) / cs[i].r;
+        if (dist < 2.0 && dist < bestD) best = static_cast<int>(i), bestD = dist;
+    }
+    return best < 0 ? -1 : (cs[static_cast<size_t>(best)].button < 0 ? 0 : 1);
+}
+
+void TouchPad::dragCluster(int cluster, double dxPx, double dyPx, int w, int h) {
+    double s = std::min(w, h);
+    if (s <= 0 || (cluster != 0 && cluster != 1)) return;
+    double& ox = cluster == 0 ? dpadX : btnX;
+    double& oy = cluster == 0 ? dpadY : btnY;
+    ox += dxPx / s, oy += dyPx / s;
+    // Keep the cluster on screen: where it is drawn now, pulled back inside the safe area.
+    const double off[2] = {ox, oy}, zero[2] = {0, 0};
+    auto cs = layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr, scale, cluster == 0 ? off : zero,
+                     cluster == 0 ? zero : off);
+    double loX = 1e9, hiX = -1e9, loY = 1e9, hiY = -1e9;
+    for (auto& c : cs) {
+        if ((c.button < 0) != (cluster == 0)) continue;
+        double reach = c.r * (c.button < 0 ? 1.05 : 0.9);  // the half of it that is drawn
+        loX = std::min(loX, c.x - reach), hiX = std::max(hiX, c.x + reach);
+        loY = std::min(loY, c.y - reach), hiY = std::max(hiY, c.y + reach);
+    }
+    if (loX > hiX) return;  // nothing of that cluster on screen (nothing to move)
+    double moveX = 0, moveY = 0;
+    if (loX < inset[0]) moveX = inset[0] - loX;
+    else if (hiX > w - inset[2]) moveX = (w - inset[2]) - hiX;
+    if (loY < inset[1]) moveY = inset[1] - loY;
+    else if (hiY > h - inset[3]) moveY = (h - inset[3]) - hiY;
+    ox += moveX / s, oy += moveY / s;
+}
+
 void TouchPad::draw(Renderer& r, int w, int h) {
     if (!visible) return;
     if (!painter || painterOwner != &r) painter = std::make_unique<Painter>(r), painterOwner = &r;
@@ -135,7 +178,8 @@ void TouchPad::draw(Renderer& r, int w, int h) {
     // Pixel look, as the game draws its own boxes: white outline, solid black inside, the pressed
     // part in red — no round shapes anywhere, and no transparency (it would grey the black out).
     const uint32_t white = rgb(255, 255, 255), black = rgb(0, 0, 0), red = rgb(255, 40, 40);
-    for (auto& c : layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr)) {
+    const double dOff[2] = {dpadX, dpadY}, bOff[2] = {btnX, btnY};
+    for (auto& c : layout(w, h, inset, buttons ? &buttons->maps[0] : nullptr, scale, dOff, bOff)) {
         const double t = std::max(2.0, c.r * 0.09);  // outline thickness, in pixels
         if (c.button < 0) {  // d-pad: a pixel cross, the arm under the thumb lighting up red
             double a = c.r * 0.62, l = c.r * 0.92;

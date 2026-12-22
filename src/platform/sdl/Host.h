@@ -60,6 +60,11 @@ struct RunOptions {
     double mouseSpeed = 1.0;  // screen heights per second at full tilt
     bool touch = true;
     int touchControls = 0;  // on-screen controls: 0 auto (the target's default), 1 on, 2 off
+    // The on-screen controls' layout (gmrunner.ini): touch_size in percent, the positions as
+    // fractions of the short screen side — set from the menu's Controls page.
+    int touchSize = 100;
+    double touchDpadX = 0, touchDpadY = 0;  // the d-pad's offset from its default place
+    double touchBtnX = 0, touchBtnY = 0;    // the three thumb keys' offset
     int menuShortcut = 0;  // how the in-game menu opens besides Start + Select: GameMenu::Shortcut
     // What buttons press, per controller: button name, targets. gmrunner.ini map_<button> = ...
     // for controller 1, p2_map_<button> for controller 2 and so on; --map [p2_]BUTTON=TARGETS.
@@ -202,7 +207,13 @@ private:
 // touchscreens, pressed like a real controller through the game's button map (as pad 0).
 struct TouchPad {
     bool visible = false;
+    bool editing = false;  // the menu's "Move controls" page: shown and movable whatever else is set
     double inset[4] = {};  // left, top, right, bottom: kept clear (targetSafeArea), in screen pixels
+    // The layout the menu's Controls page edits: the size (1.0 = default) and where each cluster
+    // sits, as a fraction of the short screen side (dragged in the menu's "Move controls" page).
+    double scale = 1.0;
+    double dpadX = 0, dpadY = 0;
+    double btnX = 0, btnY = 0;
     struct Finger {
         SDL_FingerID id;
         int control;  // index into the layout's controls
@@ -220,6 +231,10 @@ struct TouchPad {
     bool handleFinger(const SDL_TouchFingerEvent& e, Runner& rt, int screenW, int screenH);
     void draw(Renderer& r, int screenW, int screenH);
     void releaseAll(Runner& rt);
+    // The menu's move mode: which cluster a point is on (0 the d-pad, 1 the thumb keys, -1 none),
+    // and moving one by a pixel delta, kept on screen.
+    int hitCluster(double x, double y, int screenW, int screenH) const;
+    void dragCluster(int cluster, double dxPx, double dyPx, int screenW, int screenH);
 };
 
 // ---- GameMenu.cpp: the in-game menu (resume, controls, exit). Start + Select held together open
@@ -259,6 +274,7 @@ struct GameMenu {
     bool tracking = false, dragged = false, onButton = false;
     SDL_FingerID trackId = 0;
     double trackX = 0, trackY = 0, scroll0 = 0;
+    int dragAt = -1;  // move mode: the cluster being dragged (0 d-pad, 1 keys), -1 for none
     int lastW = 0, lastH = 0;
     int repeatDir = 0;      // -1 up, 1 down: the direction held, by the d-pad or the stick
     double repeatAt = 0;    // when it moves the selection again

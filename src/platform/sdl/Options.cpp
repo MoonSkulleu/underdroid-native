@@ -153,6 +153,13 @@ bool parseArgs(int argc, char** argv, RunOptions& opt, std::vector<std::string>&
     return true;
 }
 
+// "0.12;-0.05": an on-screen control cluster's offset from its default place, as a fraction of
+// the short screen side (gmrunner.ini touch_dpad_pos / touch_btn_pos).
+void touchPosFrom(const std::string& v, double& x, double& y) {
+    double a, b;
+    if (sscanf(v.c_str(), "%lf;%lf", &a, &b) == 2) x = a, y = b;
+}
+
 void loadConfig(const std::string& path, RunOptions& o) {
     std::ifstream f(path);
     std::string line;
@@ -176,6 +183,13 @@ void loadConfig(const std::string& path, RunOptions& o) {
         else if (k == "mouse_speed") o.mouseSpeed = atof(v.c_str());
         else if (k == "touch") o.touch = b;
         else if (k == "touch_controls") o.touchControls = v == "on" || v == "1" ? 1 : v == "off" || v == "0" ? 2 : 0;
+        // Where the on-screen controls sit and how big they are (the menu's Controls page writes
+        // these back): touch_size in percent, the positions as fractions of the short screen side.
+        else if (k == "touch_size") {
+            int pct = atoi(v.c_str());
+            o.touchSize = pct < 50 ? 50 : pct > 200 ? 200 : pct;
+        } else if (k == "touch_dpad_pos") touchPosFrom(v, o.touchDpadX, o.touchDpadY);
+        else if (k == "touch_btn_pos") touchPosFrom(v, o.touchBtnX, o.touchBtnY);
         else if (k == "profile_saves") o.profileSaves = b;
         else if (k == "menu_shortcut") o.menuShortcut = GameMenu::shortcutFromName(v);
         // What a button presses: map_a = gp_face1 Z (see Buttons.cpp), p2_map_a = ... on

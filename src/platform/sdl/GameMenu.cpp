@@ -15,8 +15,11 @@ namespace gm::host {
 
 namespace {
 
-enum Page { MAIN, PLAYERS, CONTROLS, PICK };
-enum Kind { RESUME, OPEN_CONTROLS, CONTROLLER_SETUP, TOUCH, SHORTCUT, EXIT, BACK, PLAYER, BUTTON, RESET, AUTO, NOTHING, PAD, KEY };
+enum Page { MAIN, PLAYERS, CONTROLS, PICK, MOVE };
+enum Kind {
+    RESUME, OPEN_CONTROLS, CONTROLLER_SETUP, TOUCH, SHORTCUT, EXIT, BACK, PLAYER, BUTTON, RESET, AUTO, NOTHING, PAD, KEY,
+    MOVE_TOUCH, TOUCH_SIZE, TOUCH_RESET
+};
 
 struct Row {
     Kind kind;
@@ -132,6 +135,29 @@ int GameMenu::shortcutFromName(const std::string& name) {
 
 namespace {
 
+// The on-screen controls' size, in percent of the default (the menu's "Touch size" row).
+int touchSizePct(const HostInput& in) { return static_cast<int>(std::lround(in.touchPad.scale * 100)); }
+
+void setTouchSize(HostInput& in, int pct) {
+    pct = std::clamp(pct, 50, 200);
+    in.touchPad.scale = pct / 100.0;
+    setIni(in.iniPath, "touch_size", std::to_string(pct));
+}
+
+// Where the two clusters were dragged to (gmrunner.ini); empty text takes them back to default.
+void saveTouchPos(const HostInput& in) {
+    char buf[64];
+    auto one = [&](const char* key, double x, double y) {
+        if (x == 0 && y == 0) setIni(in.iniPath, key, "");
+        else {
+            snprintf(buf, sizeof buf, "%.4f;%.4f", x, y);
+            setIni(in.iniPath, key, buf);
+        }
+    };
+    one("touch_dpad_pos", in.touchPad.dpadX, in.touchPad.dpadY);
+    one("touch_btn_pos", in.touchPad.btnX, in.touchPad.btnY);
+}
+
 std::vector<Row> buildRows(const GameMenu& menu, const HostInput& in) {
     std::vector<Row> rows;
     const ButtonMap& m = in.buttons.maps[menu.player];
@@ -143,6 +169,8 @@ std::vector<Row> buildRows(const GameMenu& menu, const HostInput& in) {
         if (target().touchControls) {
             static const char* const modes[3] = {"AUTO", "ON", "OFF"};
             rows.push_back({TOUCH, 0, "On-screen controls", modes[in.touchMode]});
+            rows.push_back({MOVE_TOUCH, 0, "Move controls"});
+            rows.push_back({TOUCH_SIZE, 0, "Touch size", std::to_string(touchSizePct(in)) + "%"});
             rows.push_back({SHORTCUT, 0, "Menu shortcut", kShortcutLabels[menu.shortcut]});
         }
         rows.push_back({EXIT, 0, "Exit game"});
@@ -164,6 +192,10 @@ std::vector<Row> buildRows(const GameMenu& menu, const HostInput& in) {
             rows.push_back(r);
         }
         rows.push_back({RESET, 0, "Reset all to auto"});
+    } else if (menu.page == MOVE) {
+        // Drag the d-pad or the thumb keys somewhere better (touch or mouse), or start over.
+        rows.push_back({BACK, 0, "< Done"});
+        rows.push_back({TOUCH_RESET, 0, "Reset position & size"});
     } else {
         int b = menu.editing;
         rows.push_back({BACK, 0, "< Back"});
@@ -321,6 +353,7 @@ void GameMenu::show(Runner& rt, int byController) {
     sel = 0;
     scroll = 0;
     tracking = onButton = false;
+    dragAt = -1;
     // Whatever the game was being given lets go: buttons, keys, the on-screen pad, the mouse.
     input->buttons.releaseAll(rt);
     input->touchPad.releaseAll(rt);
@@ -364,6 +397,17 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
             while (!shortcutOffered(menu.shortcut));
             setIni(in.iniPath, "menu_shortcut", menu.shortcut == GameMenu::FLOATING_BUTTON ? "" : kShortcutNames[menu.shortcut]);
             break;
+        case MOVE_TOUCH:  // place the on-screen controls by dragging them
+            in.touchPad.editing = true;
+            menu.page = MOVE, menu.sel = 0, menu.scroll = 0, menu.dragAt = -1;
+            break;
+        case TOUCH_SIZE: setTouchSize(in, touchSizePct(in) + 10 > 200 ? 50 : touchSizePct(in) + 10); break;
+        case TOUCH_RESET:
+            in.touchPad.scale = 1.0;
+            in.touchPad.dpadX = in.touchPad.dpadY = in.touchPad.btnX = in.touchPad.btnY = 0;
+            setIni(in.iniPath, "touch_size", "");
+            saveTouchPos(in);
+            break;
         case EXIT: menu.exitRequested = true, menu.open = false; break;
         case BACK:
             if (menu.page == PICK) {
@@ -371,6 +415,13 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
                 menu.sel = 1 + static_cast<int>(std::find(kButtonOrder, kButtonOrder + GP_BUTTON_COUNT, b) - kButtonOrder);
             } else if (menu.page == CONTROLS) {
                 menu.page = PLAYERS, menu.sel = 1 + menu.player;
+            } else if (menu.page == MOVE) {  // done moving: remember where the clusters were left
+                in.touchPad.editing = false;
+                saveTouchPos(in);
+                menu.page = MAIN, menu.sel = 1;
+                auto mainRows = buildRows(menu, in);
+                for (size_t i = 0; i < mainRows.size(); i++)
+                    if (mainRows[i].kind == MOVE_TOUCH) menu.sel = static_cast<int>(i);
             } else {
                 menu.page = MAIN, menu.sel = 1;
             }
@@ -427,6 +478,12 @@ bool GameMenu::handleButton(Runner& rt, int source, int button, bool down) {
         case GP_FACE2:
             if (page == MAIN) open = false;
             else activate(*this, *input, rt, Row{BACK});
+            break;
+        case GP_PADL: case GP_PADR:  // "Touch size": left and right shrink and grow it
+            if (sel >= 0 && sel < n && rows[static_cast<size_t>(sel)].kind == TOUCH_SIZE) {
+                int pct = touchSizePct(*input) + (button == GP_PADR ? 10 : -10);
+                setTouchSize(*input, pct > 200 ? 50 : pct < 50 ? 200 : pct);
+            }
             break;
         case GP_START: open = false; break;
         default: break;
@@ -553,8 +610,30 @@ bool GameMenu::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platform
         return false;
     }
 
+    // Move controls: a finger on a cluster drags it (the row list is only for Done and Reset).
+    if (page == MOVE && kind == 0 && dragAt < 0) {
+        int c = input->touchPad.hitCluster(x, y, w, h);
+        if (c >= 0) {
+            dragAt = c, trackId = id, trackX = x, trackY = y;
+            return true;
+        }
+    }
+    if (page == MOVE && dragAt >= 0) {
+        if (id == trackId) {
+            if (kind == 1) {
+                input->touchPad.dragCluster(dragAt, x - trackX, y - trackY, w, h);
+                trackX = x, trackY = y;
+            } else if (kind == 2) {
+                dragAt = -1;
+                saveTouchPos(*input);
+            }
+        }
+        return true;
+    }
+
     auto rows = buildRows(*this, *input);
     Geometry g = geometry(w, h, input->touchPad.inset, rows.size());
+    if (page == MOVE) g.y = input->touchPad.inset[1] + 0.04 * std::min(w, h);  // keep the clusters clear
     if (kind == 0 && !tracking) {
         tracking = true, dragged = false, trackId = id, trackX = x, trackY = y, scroll0 = scroll;
     } else if (tracking && id == trackId && kind == 1) {
@@ -568,8 +647,10 @@ bool GameMenu::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platform
         tracking = false;
         if (!dragged) {
             if (x < g.x || x > g.x + g.w || y < g.y || y > g.y + g.h) {
-                open = false;  // a tap beside the menu resumes
-                fprintf(stderr, "[menu] closed\n");
+                if (page != MOVE) {  // a tap beside the menu resumes (in move mode it would be a miss)
+                    open = false;
+                    fprintf(stderr, "[menu] closed\n");
+                }
             } else if (y >= g.y + g.titleH) {
                 int i = static_cast<int>((y - g.y - g.titleH) / g.rowH + std::floor(scroll));
                 if (i >= 0 && i < static_cast<int>(rows.size())) {
@@ -607,10 +688,13 @@ void GameMenu::draw(Renderer& r, int w, int h) {
     }
     auto rows = buildRows(*this, *input);
     Geometry g = geometry(w, h, input->touchPad.inset, rows.size());
-    p.rect(0, 0, w, h, black, 0.55);
+    if (page == MOVE) g.y = input->touchPad.inset[1] + 0.04 * std::min(w, h);  // keep the clusters clear
+    // Move controls shows them through a lighter dim: they are what is being placed.
+    p.rect(0, 0, w, h, black, page == MOVE ? 0.3 : 0.55);
     p.rect(g.x, g.y, g.w, g.h, black, 0.96);
     std::string title = page == MAIN      ? "Paused"
                         : page == PLAYERS ? "Controls"
+                        : page == MOVE    ? "Move controls"
                         : page == CONTROLS ? "Controller " + std::to_string(player + 1)
                                            : "Controller " + std::to_string(player + 1) + ": " + kLabels[editing];
     p.text(g.x + 4 * g.px, g.y + 4 * g.px, g.px * 1.25, title, white, 1.0);

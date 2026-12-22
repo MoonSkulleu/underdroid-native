@@ -247,8 +247,11 @@ void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platfor
 }
 
 void HostInput::update(Runner& rt, SdlPlatform& platform, const RunOptions& opt) {
-    // The on-screen controls give way to a real controller (and come back when it goes).
-    bool show = touchControlsWanted && (touchControlsForced || !physicalPad()) && platform.window;
+    if (!menu.open) touchPad.editing = false;  // the move page is only a thing while the menu is
+    // The on-screen controls give way to a real controller (and come back when it goes). While the
+    // menu moves them around they are shown whatever says otherwise, so they can be placed.
+    bool show = (touchControlsWanted || touchPad.editing) &&
+                (touchControlsForced || touchPad.editing || !physicalPad()) && platform.window;
     if (show && platform.now() - insetCheck > 0.5) {  // a notch moves sides when the phone turns
         targetSafeArea(platform.window, touchPad.inset);
         insetCheck = platform.now();
@@ -256,7 +259,8 @@ void HostInput::update(Runner& rt, SdlPlatform& platform, const RunOptions& opt)
     if (show != touchPad.visible) {
         if (!show) touchPad.releaseAll(rt);
         touchPad.visible = show;
-        if (show && !rt.input.pads[0].connected) rt.input.pads[0].connected = true, rt.input.pads[0].name = "Touch controls";
+        if (show && !touchPad.editing && !rt.input.pads[0].connected)
+            rt.input.pads[0].connected = true, rt.input.pads[0].name = "Touch controls";
     }
     // A controller's left stick also presses the keys its d-pad does, while the game isn't
     // reading that controller's sticks itself.
@@ -340,6 +344,9 @@ void HostInput::setGame(const DataWin& dw, const RunOptions& opt) {
         applyButtonChoices(buttons.maps[p], opt.buttonMap[p]);
     }
     touchMode = opt.touchControls;
+    touchPad.scale = opt.touchSize / 100.0;
+    touchPad.dpadX = opt.touchDpadX, touchPad.dpadY = opt.touchDpadY;
+    touchPad.btnX = opt.touchBtnX, touchPad.btnY = opt.touchBtnY;
     decideTouchControls();
     menu.shortcut = opt.menuShortcut;
     menu.open = menu.exitRequested = false;
@@ -360,6 +367,9 @@ void HostInput::reloadSettings() {
         applyButtonChoices(buttons.maps[p], o.buttonMap[p]);
     }
     touchMode = o.touchControls;
+    touchPad.scale = o.touchSize / 100.0;
+    touchPad.dpadX = o.touchDpadX, touchPad.dpadY = o.touchDpadY;
+    touchPad.btnX = o.touchBtnX, touchPad.btnY = o.touchBtnY;
     menu.shortcut = o.menuShortcut;
     decideTouchControls();
 }

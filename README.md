@@ -28,8 +28,11 @@
    controls step aside while a pad is connected, and Start + Select opens the in-game menu.
 
 In play, the floating button in the corner (or Start + Select on a controller) opens the in-game
-menu: the on-screen controls, the per-controller button mapping and **Exit game**, which closes
-the whole app. Licenses and credits are under the info icon in the launcher.
+menu: the on-screen controls (**Move controls** drags the d-pad and the thumb keys anywhere,
+**Touch size** resizes them from 50% to 200%), the per-controller button mapping and **Exit
+game**, which closes the whole app. The layout is saved in the game's `gmrunner.ini`
+(`touch_size`, `touch_dpad_pos`, `touch_btn_pos`). Licenses and credits are under the info icon
+in the launcher.
 
 An open-source runner for GameMaker games compiled to bytecode (`data.win`), aimed at
 running them as native Nintendo Switch homebrew, on Android and iOS, and on Linux handhelds
