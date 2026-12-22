@@ -86,7 +86,9 @@ void targetStart(int, char**) {
         if (size > 512 * 1024) remove(path.c_str());
     }
     if (freopen(path.c_str(), "a", stderr)) setvbuf(stderr, nullptr, _IOLBF, 0);
-    fprintf(stderr, "\n[mobile] gmrunner started, games in %s\n", root.c_str());
+    // The version in the first line: every log then says which build produced it, so a report
+    // can never again be traced against the wrong release.
+    fprintf(stderr, "\n[mobile] gmrunner %s started, games in %s\n", GMR_VERSION, root.c_str());
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");  // back is Escape, not "quit"
     SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "1");
 }

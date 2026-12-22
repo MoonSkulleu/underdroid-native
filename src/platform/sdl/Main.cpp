@@ -182,6 +182,13 @@ constexpr int kClosed = -1;  // the picker was closed without a game
 
 // One game, from choosing it to its end. Returns the exit code, or kClosed.
 int runOnce(int argc, char** argv) {
+    // The phone's accelerometer would otherwise reach SDL as a 3-axis joystick named "Android
+    // Accelerometer" (SDL's default on Android and iOS): its tilt then walks the character and
+    // slides the menu like a d-pad nobody pressed. Nothing here reads tilt, so SDL is told not
+    // to expose it as a joystick at all — this must be set before the first SDL init below,
+    // which is where SDL reads the hint (every later layer — openExisting, the added-event
+    // handler, the stick gates — then only ever sees real pads).
+    SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");
     const auto mainStart = std::chrono::steady_clock::now();
     const TargetInfo& tgt = target();
     RunOptions opt;
