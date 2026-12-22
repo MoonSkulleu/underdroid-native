@@ -510,7 +510,10 @@ void GameMenu::tick(Runner& rt, double now) {
     readPads(rt);  // controllers come and go while it is open
     bool padUp = false, padDown = false;
     for (auto& held : input->buttons.held) padUp |= held[GP_PADU], padDown |= held[GP_PADD];
-    float stick = rt.input.pads[0].axis[GP_AXISLV];
+    // Only a controller SDL actually opened may move the selection with its stick: the axis of a
+    // device with no handle behind it (the phone's accelerometer used to be one) slid the menu
+    // on the tilt of the phone with no touch anywhere to show for it.
+    float stick = input->pads[0] ? rt.input.pads[0].axis[GP_AXISLV] : 0.f;
     int dir = padUp ? -1 : padDown ? 1 : stick < -0.5f ? -1 : stick > 0.5f ? 1 : 0;
     auto step = [&] { handleButton(rt, 0, dir < 0 ? GP_PADU : GP_PADD, true); };
     if (dir == 0) {

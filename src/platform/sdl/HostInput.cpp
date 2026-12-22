@@ -78,6 +78,19 @@ void describePad(Input::Pad& p, SDL_GameController* c) {
     p.guid = guid;
 }
 
+// A phone hands SDL its sensors as joysticks too: the accelerometer arrives as "Android
+// Accelerometer", and opened as controller 0 its tilt presses the d-pad keys and slides the
+// menu with no press anywhere in gmrunner.log to show for it. Every real pad (xbox, playstation,
+// iPEGA...) has buttons; a sensor has none, so that is what tells them apart.
+bool usablePad(SDL_GameController* c) {
+    return SDL_JoystickNumButtons(SDL_GameControllerGetJoystick(c)) > 0;
+}
+
+void logIgnored(SDL_GameController* c) {
+    const char* nm = SDL_GameControllerName(c);
+    fprintf(stderr, "[input] ignoring \"%s\": no buttons, not a controller\n", nm ? nm : "?");
+}
+
 }  // namespace
 
 void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platform, const RunOptions& opt, bool& quit) {
@@ -222,6 +235,12 @@ void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platfor
                     break;
                 }
             if (slot >= 0 && (pads[slot] = SDL_GameControllerOpen(e.cdevice.which))) {
+                if (!usablePad(pads[slot])) {
+                    logIgnored(pads[slot]);
+                    SDL_GameControllerClose(pads[slot]);
+                    pads[slot] = nullptr;
+                    break;
+                }
                 describePad(rt.input.pads[slot], pads[slot]);
                 fprintf(stderr, "[input] controller %d connected: %s\n", slot, rt.input.pads[slot].name.c_str());
             }
@@ -297,11 +316,12 @@ void HostInput::update(Runner& rt, SdlPlatform& platform, const RunOptions& opt)
             rt.input.pads[0].connected = true, rt.input.pads[0].name = "Touch controls";
     }
     // A controller's left stick also presses the keys its d-pad does, while the game isn't
-    // reading that controller's sticks itself.
+    // reading that controller's sticks itself. Only an open controller moves anything: an axis
+    // with no SDL handle behind it (a sensor, or a stale report) must not walk the game.
     for (int i = 0; i < Input::kPads; i++) {
         auto& p = rt.input.pads[i];
         const ButtonMap& m = buttons.maps[Buttons::player(rt, i)];
-        bool on = p.connected && !rt.input.padHeard(i, -1, rt.stepCount);
+        bool on = pads[i] && p.connected && !rt.input.padHeard(i, -1, rt.stepCount);
         bool st[4] = {on && p.axis[GP_AXISLH] < -0.5f, on && p.axis[GP_AXISLH] > 0.5f,
                       on && p.axis[GP_AXISLV] < -0.5f, on && p.axis[GP_AXISLV] > 0.5f};
         static const int stickDir[4] = {GP_PADL, GP_PADR, GP_PADU, GP_PADD};
@@ -457,6 +477,12 @@ void HostInput::openExisting(Runner& rt) {
         for (int i = 0; i < Input::kPads; i++)
             if (!pads[i]) {
                 if ((pads[i] = SDL_GameControllerOpen(j))) {
+                    if (!usablePad(pads[i])) {  // the accelerometer: axes, no buttons
+                        logIgnored(pads[i]);
+                        SDL_GameControllerClose(pads[i]);
+                        pads[i] = nullptr;
+                        break;
+                    }
                     describePad(rt.input.pads[i], pads[i]);
                     fprintf(stderr, "[input] controller %d connected (already there): %s\n", i,
                             rt.input.pads[i].name.c_str());
