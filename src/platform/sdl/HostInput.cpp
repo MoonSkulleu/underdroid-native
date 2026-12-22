@@ -110,7 +110,17 @@ void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platfor
         quit = true;
         return;
     }
-    if (!opt.hidden && !opt.headless && menu.handleEvent(e, rt, platform)) return;
+    if (!opt.hidden && !opt.headless) {
+        // A key up the menu eats must still let go: its down arrived before the menu opened and
+        // reached the game (keyboard_check holds it), and the menu never passes the up on — the
+        // game would walk (or pause) by itself with no press anywhere to show for it.
+        if (menu.open && e.type == SDL_KEYUP && !e.key.repeat) {
+            int vk = vkFromSdl(e.key.keysym.sym), side = sideKey(e.key.keysym.sym);
+            if (vk > 1 && vk < Input::kKeys && rt.input.raw[vk]) rt.input.keyEvent(vk, false);
+            if (side && rt.input.raw[side]) rt.input.keyEvent(side, false);
+        }
+        if (menu.handleEvent(e, rt, platform)) return;
+    }
     switch (e.type) {
         case SDL_KEYDOWN: case SDL_KEYUP: {
             if (e.key.repeat) break;
@@ -242,6 +252,19 @@ void HostInput::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platfor
             if (slot < 0) break;
             float v = e.caxis.value / 32767.f;
             v = std::max(-1.f, std::min(1.f, v));
+            // The stick axes that walk the game and slide the menu, into gmrunner.log when they
+            // leave the middle: a device reporting a stick nobody touches (drift) moves both with
+            // no d-pad light to show for it, and only this line gives it away.
+            static const char* const kAxisName[] = {"lh", "lv", "rh", "rv"};
+            static float lastLogged[Input::kPads][4] = {};
+            if (e.caxis.axis < 4) {
+                float last = lastLogged[slot][e.caxis.axis];
+                if (std::fabs(v) < 0.05f) lastLogged[slot][e.caxis.axis] = 0.f;
+                else if (std::fabs(v) >= 0.2f && std::fabs(v - last) >= 0.1f) {
+                    lastLogged[slot][e.caxis.axis] = v;
+                    fprintf(stderr, "[in] axis pad%d %s %.2f\n", slot, kAxisName[e.caxis.axis], v);
+                }
+            }
             auto& p = rt.input.pads[slot];
             switch (e.caxis.axis) {
                 case SDL_CONTROLLER_AXIS_LEFTX: p.axis[GP_AXISLH] = v; break;
@@ -396,6 +419,21 @@ void HostInput::decideTouchControls() {
     touchControlsForced = touchMode == 1;
 }
 
+void HostInput::releaseAll(Runner& rt) {
+    buttons.releaseAll(rt);
+    touchPad.releaseAll(rt);
+    // The stick's keys hold their own record (stickKeys): Buttons just let go of them, so the
+    // record must go too, or update() would think they are still down and never press them again.
+    for (auto& pad : stickKeys)
+        for (auto& k : pad) k.clear();
+    // Touch slots 1..4 (device_mouse_1..4) and the mouse button: their up may be sitting in the
+    // menu's queue right now, consumed like every other touch while it is open.
+    for (int i = 1; i < Input::kTouches; i++) rt.input.touchEvent(i, 0, 0, false);
+    rt.input.mouseButton(0, false);
+    for (bool& u : fingerUsed) u = false;
+    menu.touches.clear();
+}
+
 void HostInput::announcePads(Runner& rt) {
     for (int i = 0; i < Input::kPads; i++)
         if (pads[i]) describePad(rt.input.pads[i], pads[i]);
@@ -404,7 +442,12 @@ void HostInput::announcePads(Runner& rt) {
 }
 
 void HostInput::openExisting(Runner& rt) {
-    for (int j = 0; j < SDL_NumJoysticks(); j++) {
+    // What SDL already sees, logged: a device opened here never gets a "controller connected"
+    // line from the added event, so without this a stick nobody touches would move the game and
+    // the menu with nothing in gmrunner.log to explain it.
+    int found = SDL_NumJoysticks();
+    fprintf(stderr, "[input] %d joystick(s) seen by SDL at startup\n", found);
+    for (int j = 0; j < found; j++) {
         if (!SDL_IsGameController(j)) continue;
         SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(j);
         bool open = false;
@@ -413,7 +456,11 @@ void HostInput::openExisting(Runner& rt) {
         if (open) continue;
         for (int i = 0; i < Input::kPads; i++)
             if (!pads[i]) {
-                if ((pads[i] = SDL_GameControllerOpen(j))) describePad(rt.input.pads[i], pads[i]);
+                if ((pads[i] = SDL_GameControllerOpen(j))) {
+                    describePad(rt.input.pads[i], pads[i]);
+                    fprintf(stderr, "[input] controller %d connected (already there): %s\n", i,
+                            rt.input.pads[i].name.c_str());
+                }
                 break;
             }
     }

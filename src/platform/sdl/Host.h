@@ -313,6 +313,10 @@ struct HostInput {
     void setGame(const DataWin& dw, const RunOptions& opt);
     void announcePads(Runner& rt);  // a new Runner (game_change) learns the open controllers
     void openExisting(Runner& rt);  // controllers already connected (their added events went to the picker)
+    // Everything the player holds lets go at once: buttons, keys (through Buttons), the on-screen
+    // pad, the stick's keys, the touch slots and the menu's fingers. One call, so no path can
+    // forget half of them and leave a press with nobody left to lift it.
+    void releaseAll(Runner& rt);
     bool physicalPad() const;
     void closeAll();
 };

@@ -342,6 +342,13 @@ std::string describeButtonMap(const ButtonMap& m) {
 void Buttons::press(Runner& rt, int source, int button, bool down) {
     if (source < 0 || source > kOnScreen || button < 0 || button >= GP_BUTTON_COUNT) return;
     if (held[source][button] == down) return;
+    // Every change of what is held, into gmrunner.log, with its source: a press from nowhere
+    // (a touch that never lifted, a controller reporting a button nobody touches) shows up
+    // here even when no finger or key event arrived before it.
+    if (source == kOnScreen)
+        fprintf(stderr, "[btn] touch %s %s\n", padTargetName(button), down ? "down" : "up");
+    else
+        fprintf(stderr, "[btn] pad%d %s %s\n", source, padTargetName(button), down ? "down" : "up");
     held[source][button] = down;
     if (intercept && intercept(rt, source, button, down)) return;
     route(rt, source, button, down);
@@ -391,6 +398,7 @@ void Buttons::key(Runner& rt, int vk, bool down) {
     int was = n;
     n = std::max(0, n + (down ? 1 : -1));
     if ((was > 0) == (n > 0)) return;
+    fprintf(stderr, "[key] %s %s\n", keyName(vk).c_str(), n > 0 ? "down" : "up");
     rt.input.keyEvent(vk, n > 0);
     // A real keyboard reports the side-specific key too (vk_lshift with vk_shift).
     int side = vk == VK_SHIFT ? VK_LSHIFT : vk == VK_CONTROL ? VK_LCONTROL : vk == VK_ALT ? VK_LALT : 0;
@@ -400,7 +408,20 @@ void Buttons::key(Runner& rt, int vk, bool down) {
 void Buttons::releaseAll(Runner& rt) {
     for (int s = 0; s <= kOnScreen; s++)
         for (int b = 0; b < GP_BUTTON_COUNT; b++)
-            if (held[s][b]) held[s][b] = false, route(rt, s, b, false);
+            if (held[s][b]) {
+                if (s == kOnScreen) fprintf(stderr, "[btn] touch %s up (release all)\n", padTargetName(b));
+                else fprintf(stderr, "[btn] pad%d %s up (release all)\n", s, padTargetName(b));
+                held[s][b] = false, route(rt, s, b, false);
+            }
+    // Keys pressed on their own (the physical keyboard, the stick as d-pad) go too: a key down
+    // whose up the menu or the background ate would walk the game by itself, with no touch and
+    // no d-pad light to show for it.
+    for (int k = 2; k < Input::kKeys; k++) {
+        bool had = keyCount[k] > 0 || rt.input.raw[k];
+        keyCount[k] = 0;
+        if (rt.input.raw[k]) rt.input.keyEvent(k, false);
+        if (had) fprintf(stderr, "[key] %s up (release all)\n", keyName(k).c_str());
+    }
 }
 
 void Buttons::reset() {

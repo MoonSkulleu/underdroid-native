@@ -74,11 +74,19 @@ std::string gamesRoot() {
 }  // namespace
 
 void targetStart(int, char**) {
-    // The log goes next to the games, where the player (or adb) can find it.
+    // The log goes next to the games, where the player (or adb) can find it. It appends across
+    // runs — a stray press must survive a restart to be seen — and stays capped in size.
     std::string root = gamesRoot();
     makeDirs(root);
-    if (freopen((root + "/gmrunner.log").c_str(), "w", stderr)) setvbuf(stderr, nullptr, _IOLBF, 0);
-    fprintf(stderr, "[mobile] gmrunner started, games in %s\n", root.c_str());
+    std::string path = root + "/gmrunner.log";
+    if (FILE* f = fopen(path.c_str(), "r")) {
+        fseek(f, 0, SEEK_END);
+        long size = ftell(f);
+        fclose(f);
+        if (size > 512 * 1024) remove(path.c_str());
+    }
+    if (freopen(path.c_str(), "a", stderr)) setvbuf(stderr, nullptr, _IOLBF, 0);
+    fprintf(stderr, "\n[mobile] gmrunner started, games in %s\n", root.c_str());
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");  // back is Escape, not "quit"
     SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "1");
 }

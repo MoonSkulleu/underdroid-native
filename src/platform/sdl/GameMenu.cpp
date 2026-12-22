@@ -354,12 +354,9 @@ void GameMenu::show(Runner& rt, int byController) {
     scroll = 0;
     tracking = onButton = false;
     dragAt = -1;
-    // Whatever the game was being given lets go: buttons, keys, the on-screen pad, the mouse.
-    input->buttons.releaseAll(rt);
-    input->touchPad.releaseAll(rt);
-    for (bool& u : input->fingerUsed) u = false;
-    touches.clear();  // fingers down before it opened must not count towards the three-finger way in
-    rt.input.mouseButton(0, false);
+    // Whatever the game was being given lets go: buttons, keys, the on-screen pad, the mouse,
+    // the stick's keys, every touch slot — one call, so nothing half-released survives the open.
+    input->releaseAll(rt);
     native = targetShowMenu(menuJson(*this, *input));
     fprintf(stderr, "[menu] open%s\n", native ? " (native)" : "");
 }
@@ -377,7 +374,7 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
     ButtonMap& m = in.buttons.maps[menu.player];
     const ButtonMap& d = in.buttons.defaults[menu.player];
     auto changeButton = [&](int b, auto&& change) {
-        in.buttons.releaseAll(rt);
+        in.releaseAll(rt);
         change();
         in.decideTouchControls();
         save(in, menu.player, b);
@@ -430,7 +427,7 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
             break;
         case BUTTON: menu.editing = row.arg, menu.page = PICK, menu.sel = 1, menu.scroll = 0; break;
         case RESET:
-            in.buttons.releaseAll(rt);
+            in.releaseAll(rt);
             for (int i = 0; i < GP_BUTTON_COUNT; i++)
                 if (m.set[i]) m.set[i] = false, m.pad[i] = d.pad[i], m.keys[i] = d.keys[i], save(in, menu.player, i);
             in.decideTouchControls();
