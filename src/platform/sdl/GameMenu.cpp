@@ -22,7 +22,7 @@ namespace {
 enum Page { MAIN, PLAYERS, CONTROLS, PICK, MOVE, RETRO };
 enum Kind {
     RESUME, OPEN_CONTROLS, CONTROLLER_SETUP, TOUCH, SHORTCUT, EXIT, BACK, PLAYER, BUTTON, RESET, AUTO, NOTHING, PAD, KEY,
-    MOVE_TOUCH, TOUCH_SIZE, TOUCH_RESET, OPEN_RETRO, RA_INFO, RA_INSTALL, RA_LOGIN
+    MOVE_TOUCH, TOUCH_SIZE, TOUCH_RESET, OPEN_RETRO, RA_INFO, RA_INSTALL, RA_LOGIN, RA_LOGOUT
 };
 
 struct Row {
@@ -183,15 +183,20 @@ std::vector<Row> buildRows(const GameMenu& menu, const HostInput& in) {
         // The RetroAchievements status (the patch and the login) and the two things to do about it.
         rows.push_back({BACK, 0, "< Back"});
         ra::PatchStatus st = ra::status();
-        std::string patch = st.state == ra::PATCH_DONE       ? "INSTALLED"
-                            : st.state == ra::PATCH_RUNNING  ? "INSTALLING " + std::to_string(st.percent) + "%"
-                            : st.state == ra::PATCH_ERROR    ? "FAILED"
-                                                             : "NOT INSTALLED";
+        std::string patch;
+        if (st.state == ra::PATCH_DONE) patch = "INSTALLED";
+        else if (st.state == ra::PATCH_RUNNING)
+            patch = std::string(st.percent < 60 ? "DOWNLOADING " : "APPLYING ") + std::to_string(st.percent) + "%";
+        else if (st.state == ra::PATCH_ERROR) patch = "FAILED";
+        else patch = "NOT INSTALLED";
         rows.push_back({RA_INFO, 0, "Patch", patch});
+        if (st.state == ra::PATCH_RUNNING) rows.push_back({RA_INFO, 0, "Keep this screen open", ""});
+        if (st.state == ra::PATCH_ERROR && !st.detail.empty()) rows.push_back({RA_INFO, 0, "Details", st.detail});
         rows.push_back({RA_INFO, 0, "Login", menu.raUser.empty() ? "NOT LOGGED IN" : "LOGGED IN AS " + menu.raUser});
         if (st.state != ra::PATCH_RUNNING)
             rows.push_back({RA_INSTALL, 0, st.state == ra::PATCH_DONE ? "Reinstall patch" : "Install patch"});
         if (st.state == ra::PATCH_DONE) rows.push_back({RA_LOGIN, 0, "Open login screen"});
+        if (!menu.raUser.empty()) rows.push_back({RA_LOGOUT, 0, "Log out"});
     } else if (menu.page == PLAYERS) {
         // Which controller to set up: each has its own buttons (players 2-4 in games that only
         // read the keyboard need keys of their own).
@@ -461,6 +466,14 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
             }
             break;
         }
+        case RA_LOGOUT: {
+            // Forget the login: connectinfo.ini is what the game reads to connect.
+            std::remove(rt.files->readPath("connectinfo.ini").c_str());
+            menu.raUser.clear();
+            menu.sel = 1;  // the Login status row, now "NOT LOGGED IN"
+            fprintf(stderr, "[menu] RetroAchievements logged out\n");
+            break;
+        }
         case BACK:
             if (menu.page == PICK) {
                 menu.page = CONTROLS;
@@ -645,6 +658,11 @@ bool GameMenu::handleEvent(const SDL_Event& e, Runner& rt, SdlPlatform& platform
         x = ww ? mx * static_cast<double>(w) / ww : mx, y = wh ? my * static_cast<double>(h) / wh : my;
         kind = e.type == SDL_MOUSEBUTTONDOWN ? 0 : e.type == SDL_MOUSEMOTION ? 1 : 2;
     }
+
+    // With the menu open the on-screen controls stay live: a thumb on them moves the
+    // selection or activates the row — they are what the player reaches for — and only a
+    // touch outside them counts as a menu tap (which closes it when off the box).
+    if (open && isTouch && input->touchPad.handleFinger(e.tfinger, rt, w, h)) return true;
 
     if (!open) {  // only the floating button
         bool visible = shortcut == FLOATING_BUTTON && (target().touchControls || input->touchPad.visible);

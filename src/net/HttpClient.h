@@ -6,6 +6,7 @@
 #ifndef GMR_NET_HTTPCLIENT_H
 #define GMR_NET_HTTPCLIENT_H
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -23,11 +24,15 @@ struct Response {
     std::string error;      // transport failure description; empty when ok
 };
 
+// Called as the response body arrives: bytes so far, and the total from Content-Length
+// (0 when the server did not say). Lets a caller show download progress.
+using ProgressFn = std::function<void(long long got, long long total)>;
+
 // Performs one request, following up to 5 redirects. `timeoutSeconds` limits each
 // connection attempt, the TLS handshake and each read/write wait.
 Response request(const std::string& method, const std::string& url,
                  const std::vector<Header>& headers, const std::string& body,
-                 int timeoutSeconds = 20);
+                 int timeoutSeconds = 20, const ProgressFn& onProgress = nullptr);
 
 }  // namespace net
 

@@ -49,6 +49,9 @@ void setStatus(PatchState state, int percent, std::string detail = "") {
     g_state.store(state);  // published last: the state is what the reader acts on
 }
 
+// Just the progress (the download calls this per read; it must stay cheap).
+void setPercent(int percent) { g_percent.store(percent); }
+
 void logLine(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
@@ -90,7 +93,11 @@ std::string md5Of(const std::string& data) {
 
 // The game name lives inside the GEN8 header near the start of the file; anything else that is
 // not the known Steam original is left alone.
-bool looksLikeUndertale(const std::string& head) { return head.find("UNDERTALE") != std::string::npos; }
+bool looksLikeUndertale(const std::string& data) {
+    // The game's name sits deep inside the data file (tens of megabytes in), so the whole
+    // file is searched: a data.win whose md5 is not the known Steam one must still be found.
+    return data.find("UNDERTALE") != std::string::npos;
+}
 
 // VCDIFF decode with the original file as the source.
 bool applyDelta(const std::string& orig, const std::string& delta, std::string& out, std::string& err) {
@@ -182,12 +189,24 @@ bool ensurePatched(const std::string& dataPath) {
     }
 
     // Only ever touch the known Undertale data file.
-    if (md5 != kSteamOrigMd5 && !looksLikeUndertale(data.substr(0, 64 * 1024))) return false;
+    if (md5 != kSteamOrigMd5 && !looksLikeUndertale(data)) {
+        logLine("data.win (md5 %s) is not a known Undertale file: leaving it alone", md5.c_str());
+        setStatus(PATCH_ERROR, 0, "data.win not recognized");
+        return false;
+    }
 
     logLine("Undertale data file found (md5 %s): applying the RetroAchievements patch", md5.c_str());
     logLine("downloading the official patch from RetroAchievements/RAPatches ...");
     setStatus(PATCH_RUNNING, 10);
-    net::Response zip = net::request("GET", kPatchZipUrl, {}, "", 120);
+    long long loggedAt = 0;
+    net::ProgressFn progress = [&](long long got, long long total) {
+        if (total > 0) setPercent(10 + static_cast<int>(got * 45 / total));  // the download is 10..55
+        if (got - loggedAt >= 8 << 20 || (total > 0 && got >= total)) {
+            loggedAt = got;
+            logLine("download %lld/%lld MB", got >> 20, total > 0 ? total >> 20 : 0);
+        }
+    };
+    net::Response zip = net::request("GET", kPatchZipUrl, {}, "", 120, progress);
     if (!zip.ok || zip.body.empty()) {
         logLine("patch download failed: %s", zip.error.empty() ? "empty answer" : zip.error.c_str());
         setStatus(PATCH_ERROR, 0, zip.error.empty() ? "download failed" : zip.error);

@@ -407,8 +407,9 @@ bool bodyComplete(const std::string& raw, const HttpReply& head) {
     return false;  // no length info: only the server closing ends it
 }
 
-// Reads one full response (headers + body) over `c`.
-bool readReply(Conn& c, HttpReply& out, std::string& err) {
+// Reads one full response (headers + body) over `c`. `onProgress`, when given, is called
+// with the body bytes read so far and the Content-Length total (0 when unknown).
+bool readReply(Conn& c, HttpReply& out, std::string& err, const ProgressFn& onProgress = nullptr) {
     std::string buf;
     char tmp[8192];
     bool haveHead = false;
@@ -443,6 +444,9 @@ bool readReply(Conn& c, HttpReply& out, std::string& err) {
             haveHead = true;
         }
         rawBody = buf.substr(headerEnd);
+        if (onProgress && haveHead)
+            onProgress(static_cast<long long>(rawBody.size()),
+                       out.contentLength > 0 ? static_cast<long long>(out.contentLength) : 0);
     }
 
     if (!haveHead) {
@@ -480,7 +484,8 @@ std::string buildRequest(const std::string& method, const Url& u,
 }  // namespace
 
 Response request(const std::string& method, const std::string& url,
-                 const std::vector<Header>& headers, const std::string& body, int timeoutSeconds) {
+                 const std::vector<Header>& headers, const std::string& body, int timeoutSeconds,
+                 const ProgressFn& onProgress) {
     Response resp;
     std::string currentUrl = url;
     std::string currentMethod = method;
@@ -513,7 +518,7 @@ Response request(const std::string& method, const std::string& url,
         }
 
         HttpReply reply;
-        if (!readReply(conn, reply, err)) {
+        if (!readReply(conn, reply, err, onProgress)) {
             resp.error = err;
             return resp;
         }
