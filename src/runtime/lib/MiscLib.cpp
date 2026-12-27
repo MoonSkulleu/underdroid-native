@@ -4,6 +4,7 @@
 #include <dirent.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -11,7 +12,9 @@
 #include <ctime>
 #include <map>
 #include <set>
+#include <thread>
 
+#include "net/HttpClient.h"
 #include "runtime/Builtins.h"
 #include "runtime/Graphics.h"
 #include "render/Renderer.h"
@@ -1148,18 +1151,65 @@ GMFN(weak_ref_any_alive) {  // (array, [offset], [length])
     return boolV(false);
 }
 
-// ---- HTTP and dialogs. The runner makes no network requests, so HTTP calls fail the way they
-// do without a connection (Async - HTTP, status -1); dialogs finish at once with their default.
+// ---- HTTP. The RetroAchievements compatibility patch in the game
+// (github.com/RetroAchievements/RAPatches) calls http_request to talk to retroachievements.org:
+// requests run for real on one worker thread each and answer through the Async HTTP event (62)
+// with the fields the patch reads: id, status (0 = the reply arrived), result, url, http_status.
+// Built without GMR_RA_TLS they fail the way they do without a connection (Async - HTTP,
+// status -1); dialogs finish at once with their default.
 static Value httpFail(Runner& rt, const std::string& url) {
     int id = rt.nextAsyncId++;
     rt.queueAsync(62, {{"id", Value(static_cast<double>(id))}, {"status", Value(-1.0)}, {"result", Value("")},
                        {"url", Value(url)}, {"http_status", Value(0.0)}});
     return Value(static_cast<double>(id));
 }
-GMFN(http_get) { return httpFail(rt, S(0)); }
+static Value httpStart(Runner& rt, std::string method, std::string url,
+                       std::vector<net::Header> headers, std::string body) {
+    int id = rt.nextAsyncId++;
+#ifdef GMR_RA_TLS
+    std::shared_ptr<Runner::HttpPipe> pipe = rt.httpPipe;
+    std::thread([pipe, id, method, url, headers, body] {
+        net::Response r = net::request(method, url, headers, body);
+        std::vector<std::pair<std::string, Value>> fields;
+        fields.emplace_back("id", Value(static_cast<double>(id)));
+        fields.emplace_back("status", Value(r.ok ? 0.0 : -1.0));  // 0: the reply arrived
+        fields.emplace_back("result", Value(r.ok ? r.body : std::string()));
+        fields.emplace_back("url", Value(url));
+        fields.emplace_back("http_status", Value(static_cast<double>(r.httpStatus)));
+        if (!r.ok)
+            pipe->log("[http] " + method + " " + url + " failed: " + r.error);
+        else
+            pipe->log("[http] " + method + " " + url + " -> " + std::to_string(r.httpStatus));
+        pipe->push(62, std::move(fields));
+    }).detach();
+#else
+    (void)method;
+    (void)headers;
+    (void)body;
+    return httpFail(rt, url);
+#endif
+    return Value(static_cast<double>(id));
+}
+GMFN(http_get) { return httpStart(rt, "GET", S(0), {}, {}); }
+// http_get_file downloads into a game file: not used by the RetroAchievements patch, still stubbed.
 GMFN(http_get_file) { return httpFail(rt, S(0)); }
-GMFN(http_post_string) { return httpFail(rt, S(0)); }
-GMFN(http_request) { return httpFail(rt, S(0)); }
+GMFN(http_post_string) {
+    return httpStart(rt, "POST", S(0), {{"Content-Type", "application/x-www-form-urlencoded"}}, S(1));
+}
+GMFN(http_request) {
+    // http_request(url, method, headers, body): headers is a ds_map of header names to values.
+    std::string method = argc > 1 ? S(1) : "GET";
+    for (char& c : method) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    std::vector<net::Header> headers;
+    if (argc > 2 && ARG(2).isNumeric()) {
+        if (DsMap* m = rt.ds->maps.get(ARG(2).toInt()))
+            for (const ValueKey& k : m->order) {
+                auto it = m->values.find(k);
+                if (it != m->values.end() && k.isString) headers.push_back({k.str, it->second.toString()});
+            }
+    }
+    return httpStart(rt, std::move(method), S(0), std::move(headers), argc > 3 ? S(3) : std::string());
+}
 static Value dialogDone(Runner& rt, std::vector<std::pair<std::string, Value>> fields) {
     int id = rt.nextAsyncId++;
     fields.insert(fields.begin(), {"id", Value(static_cast<double>(id))});

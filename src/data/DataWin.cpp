@@ -106,8 +106,12 @@ void DataWin::parse() {
     }
 
     auto at = [&](const char* n) { return chunks_.at(n); };
-    if (!hasChunk("GEN8")) throw FormatError("missing GEN8");
-    parseGEN8(at("GEN8").offset, at("GEN8").size);
+    // The RetroAchievements compatibility patch (github.com/RetroAchievements/RAPatches) renames
+    // GEN8 to GEN7: same layout inside, only the string pointers move with the added strings.
+    // The vanilla Windows runner accepts both, so gmrunner does too.
+    const char* genName = hasChunk("GEN8") ? "GEN8" : (hasChunk("GEN7") ? "GEN7" : nullptr);
+    if (!genName) throw FormatError("missing GEN8");
+    parseGEN8(at(genName).offset, at(genName).size);
     if (hasChunk("STRG")) withChunk("STRG", [&] { parseSTRG(at("STRG").offset); });
     // YYC builds compile the game to native code: CODE is empty (or missing), whatever the
     // format version says, so no bytecode version would help.

@@ -24,3 +24,4 @@ build-switch-launcher/
 build-launcher-desktop/
 build-launcher-desktop.log
 private/
+build-host/

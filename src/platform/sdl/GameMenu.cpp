@@ -9,16 +9,20 @@
 
 #include "platform/sdl/Host.h"
 #include "platform/sdl/Target.h"
+#include "net/RaPatch.h"
 #include "runtime/Runner.h"
+#include "runtime/Stores.h"
+
+#include <thread>
 
 namespace gm::host {
 
 namespace {
 
-enum Page { MAIN, PLAYERS, CONTROLS, PICK, MOVE };
+enum Page { MAIN, PLAYERS, CONTROLS, PICK, MOVE, RETRO };
 enum Kind {
     RESUME, OPEN_CONTROLS, CONTROLLER_SETUP, TOUCH, SHORTCUT, EXIT, BACK, PLAYER, BUTTON, RESET, AUTO, NOTHING, PAD, KEY,
-    MOVE_TOUCH, TOUCH_SIZE, TOUCH_RESET
+    MOVE_TOUCH, TOUCH_SIZE, TOUCH_RESET, OPEN_RETRO, RA_INFO, RA_INSTALL, RA_LOGIN
 };
 
 struct Row {
@@ -173,7 +177,21 @@ std::vector<Row> buildRows(const GameMenu& menu, const HostInput& in) {
             rows.push_back({TOUCH_SIZE, 0, "Touch size", std::to_string(touchSizePct(in)) + "%"});
             rows.push_back({SHORTCUT, 0, "Menu shortcut", kShortcutLabels[menu.shortcut]});
         }
+        rows.push_back({OPEN_RETRO, 0, "RetroAchievements"});
         rows.push_back({EXIT, 0, "Exit game"});
+    } else if (menu.page == RETRO) {
+        // The RetroAchievements status (the patch and the login) and the two things to do about it.
+        rows.push_back({BACK, 0, "< Back"});
+        ra::PatchStatus st = ra::status();
+        std::string patch = st.state == ra::PATCH_DONE       ? "INSTALLED"
+                            : st.state == ra::PATCH_RUNNING  ? "INSTALLING " + std::to_string(st.percent) + "%"
+                            : st.state == ra::PATCH_ERROR    ? "FAILED"
+                                                             : "NOT INSTALLED";
+        rows.push_back({RA_INFO, 0, "Patch", patch});
+        rows.push_back({RA_INFO, 0, "Login", menu.raUser.empty() ? "NOT LOGGED IN" : "LOGGED IN AS " + menu.raUser});
+        if (st.state != ra::PATCH_RUNNING)
+            rows.push_back({RA_INSTALL, 0, st.state == ra::PATCH_DONE ? "Reinstall patch" : "Install patch"});
+        if (st.state == ra::PATCH_DONE) rows.push_back({RA_LOGIN, 0, "Open login screen"});
     } else if (menu.page == PLAYERS) {
         // Which controller to set up: each has its own buttons (players 2-4 in games that only
         // read the keyboard need keys of their own).
@@ -370,6 +388,17 @@ void save(HostInput& in, int player, int b) {
     setIni(in.iniPath, key, m.set[b] ? targetsText(m.pad[b], m.keys[b]) : "");
 }
 
+// The RetroAchievements login the game wrote (connectinfo.ini: the username on its first line).
+std::string readRaUser(const Runner& rt) {
+    std::ifstream in(rt.files->readPath("connectinfo.ini"));
+    std::string user;
+    std::getline(in, user);
+    auto blank = [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; };
+    while (!user.empty() && blank(user.front())) user.erase(0, 1);
+    while (!user.empty() && blank(user.back())) user.pop_back();
+    return user;
+}
+
 void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
     ButtonMap& m = in.buttons.maps[menu.player];
     const ButtonMap& d = in.buttons.defaults[menu.player];
@@ -407,6 +436,31 @@ void activate(GameMenu& menu, HostInput& in, Runner& rt, const Row& row) {
             saveTouchPos(in);
             break;
         case EXIT: menu.exitRequested = true, menu.open = false; break;
+        case OPEN_RETRO:
+            menu.raUser = readRaUser(rt);
+            menu.page = RETRO, menu.sel = 1, menu.scroll = 0;
+            break;
+        case RA_INFO:
+            break;  // the status lines: there is nothing to do about them
+        case RA_INSTALL:
+            // Downloading + patching takes seconds: it runs on its own thread, and the rows
+            // keep showing the progress from ra::status().
+            if (!menu.dataPath.empty() && ra::status().state != ra::PATCH_RUNNING) {
+                std::string path = menu.dataPath;
+                std::thread([path] { ra::ensurePatched(path); }).detach();
+            }
+            break;
+        case RA_LOGIN: {
+            // The game's own login screen: room RA_Connect, added by the patch.
+            for (size_t i = 0; i < rt.dw.rooms.size(); i++) {
+                if (rt.dw.rooms[i].name != "RA_Connect") continue;
+                rt.gotoRoom(static_cast<int32_t>(i));
+                menu.open = false;
+                fprintf(stderr, "[menu] RetroAchievements login\n");
+                break;
+            }
+            break;
+        }
         case BACK:
             if (menu.page == PICK) {
                 menu.page = CONTROLS;
@@ -693,9 +747,10 @@ void GameMenu::draw(Renderer& r, int w, int h) {
     // Move controls shows them through a lighter dim: they are what is being placed.
     p.rect(0, 0, w, h, black, page == MOVE ? 0.3 : 0.55);
     p.rect(g.x, g.y, g.w, g.h, black, 0.96);
-    std::string title = page == MAIN      ? "Paused"
-                        : page == PLAYERS ? "Controls"
-                        : page == MOVE    ? "Move controls"
+    std::string title = page == MAIN       ? "Paused"
+                        : page == PLAYERS  ? "Controls"
+                        : page == MOVE     ? "Move controls"
+                        : page == RETRO    ? "RetroAchievements"
                         : page == CONTROLS ? "Controller " + std::to_string(player + 1)
                                            : "Controller " + std::to_string(player + 1) + ": " + kLabels[editing];
     p.text(g.x + 4 * g.px, g.y + 4 * g.px, g.px * 1.25, title, white, 1.0);

@@ -66,6 +66,12 @@ add_library(gmcore STATIC
   src/util/BuiltinFonts.cpp
   src/util/Image.cpp
   src/util/Hash.cpp
+  src/net/HttpClient.cpp
+  src/net/RaPatch.cpp
+  third_party/miniz/miniz.c
+  third_party/miniz/miniz_tdef.c
+  third_party/miniz/miniz_tinfl.c
+  third_party/miniz/miniz_zip.c
 )
 target_include_directories(gmcore PUBLIC src third_party)
 target_compile_definitions(gmcore PUBLIC GMR_VERSION="${GMR_VERSION}")
@@ -82,6 +88,20 @@ target_compile_definitions(gmcore PRIVATE GMR_FONT_DIR="${CMAKE_CURRENT_SOURCE_D
 # Texture pages are decoded on worker threads (glibc before 2.34 needs libpthread named).
 find_package(Threads REQUIRED)
 target_link_libraries(gmcore PUBLIC Threads::Threads)
+# RetroAchievements: the patched game talks HTTPS to retroachievements.org, so the runner needs a
+# TLS stack. mbedTLS is built from its sources in third_party/mbedtls (Apache-2.0).
+option(GMR_RA_TLS "Build the mbedTLS TLS backend for the game's HTTP requests (RetroAchievements)" ON)
+if(GMR_RA_TLS)
+  set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+  set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+  set(INSTALL_MBEDTLS_HEADERS OFF CACHE BOOL "" FORCE)
+  add_subdirectory(third_party/mbedtls EXCLUDE_FROM_ALL)
+  target_compile_definitions(gmcore PUBLIC GMR_RA_TLS)
+  target_link_libraries(gmcore PUBLIC mbedtls mbedx509 mbedcrypto)
+  message(STATUS "HTTP/TLS: mbedTLS built in (RetroAchievements)")
+else()
+  message(STATUS "HTTP/TLS: disabled (GMR_RA_TLS=OFF); HTTP calls fail like without a connection")
+endif()
 # Video playback (video_open) uses FFmpeg when it is installed; otherwise videos fail to open.
 # (Not for phone builds: pkg-config there would find the build machine's libraries.)
 if(NOT ANDROID AND NOT IOS)
@@ -117,6 +137,14 @@ if(BZIP2_FOUND)
 endif()
 # Third-party single-file decoders are compiled as part of the core with warnings off.
 set_source_files_properties(src/runtime/Graphics.cpp src/runtime/Audio.cpp PROPERTIES COMPILE_OPTIONS "-Wno-sign-compare;-Wno-unused-but-set-variable;-Wno-unused-variable;-Wno-missing-field-initializers")
+# miniz (zip reader) and xdelta3 (VCDIFF decoder) serve the RetroAchievements auto-patch.
+set_source_files_properties(third_party/miniz/miniz.c third_party/miniz/miniz_tdef.c
+  third_party/miniz/miniz_tinfl.c third_party/miniz/miniz_zip.c
+  PROPERTIES COMPILE_OPTIONS "-Wno-unused-function;-Wno-sign-compare;-Wno-maybe-uninitialized")
+if(GMR_RA_TLS)
+  add_subdirectory(third_party/xdelta3 EXCLUDE_FROM_ALL)
+  target_link_libraries(gmcore PUBLIC xdelta3lib)
+endif()
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   set_property(SOURCE src/runtime/Audio.cpp APPEND PROPERTY COMPILE_OPTIONS "-Wno-maybe-uninitialized")
 endif()
@@ -215,6 +243,12 @@ endif()
 
 add_executable(gmdump tools/gmdump.cpp)
 target_link_libraries(gmdump PRIVATE gmcore)
+
+# HTTP/TLS self-check against retroachievements.org (no credentials); tools/httptest.cpp.
+if(GMR_RA_TLS)
+  add_executable(httptest tools/httptest.cpp)
+  target_link_libraries(httptest PRIVATE gmcore)
+endif()
 
 find_package(SDL2 CONFIG QUIET)
 # SDL before 2.0.12 ships a config file without the SDL2::SDL2 target (Debian 10): use pkg-config.

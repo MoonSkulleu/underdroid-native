@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <random>
 #include <string>
@@ -231,8 +232,20 @@ public:
     bool performEvent(Instance* inst, uint32_t type, uint32_t subtype, Instance* other = nullptr);
     // Asynchronous events (Async - HTTP 62, Dialog 63, Save/Load 72, ...): queued with the
     // contents of their async_load ds_map and dispatched after Begin Step.
+    // queueAsync also runs on the HTTP worker threads (http_request), so the queue itself is
+    // guarded by asyncMutex; dispatching stays on the main thread.
     void queueAsync(uint32_t subtype, std::vector<std::pair<std::string, Value>> fields);
     void processAsync();
+    // Bridge to those worker threads: they capture the pipe (keeping it alive) and push their
+    // answer through it; the runner clears `rt` in its destructor, so a late answer can never
+    // reach a destroyed runner.
+    struct HttpPipe {
+        std::mutex mu;
+        Runner* rt = nullptr;
+        void push(uint32_t subtype, std::vector<std::pair<std::string, Value>> fields);
+        void log(const std::string& text);
+    };
+    std::shared_ptr<HttpPipe> httpPipe;
     int32_t asyncLoad = -1;   // the async_load map during an async event
     int32_t eventData = -1;   // event_data: the map during a broadcast message
     // Command line (parameter_string(0) is the program) and game_change(directory, parameters):
@@ -287,6 +300,7 @@ public:
         std::vector<std::pair<std::string, Value>> fields;
     };
     std::vector<AsyncEvent> asyncQueue;
+    std::mutex asyncMutex;  // guards asyncQueue against the HTTP worker threads
     LayerElement* elementById(int32_t id);
     // Adds an element to a layer as GameMaker does (instances first, in order; other elements
     // right after them) and returns its id.

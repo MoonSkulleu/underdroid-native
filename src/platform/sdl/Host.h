@@ -278,6 +278,8 @@ struct GameMenu {
     int lastW = 0, lastH = 0;
     int repeatDir = 0;      // -1 up, 1 down: the direction held, by the d-pad or the stick
     double repeatAt = 0;    // when it moves the selection again
+    // RetroAchievements page: the game's data.win (to patch) and the login from connectinfo.ini.
+    std::string dataPath, raUser;
     std::unique_ptr<Painter> painter;
     Renderer* painterOwner = nullptr;
 };

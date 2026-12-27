@@ -9,6 +9,8 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- RetroAchievements: the game talks to retroachievements.org over HTTPS. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Games live in the UnderDroid folder on internal storage, copied there by the player. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />

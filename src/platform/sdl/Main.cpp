@@ -17,6 +17,7 @@
 #endif
 
 #include "data/DataWin.h"
+#include "net/RaPatch.h"
 #include "platform/sdl/Host.h"
 #include "platform/sdl/Target.h"
 #include "render/GL.h"
@@ -227,6 +228,11 @@ int runOnce(int argc, char** argv) {
     // The game's other files (sounds, audio groups, included files) sit next to its data file.
     opt.gameDir = parentDir(dataPath);
 
+    // RetroAchievements: an unpatched Undertale gets the official compatibility patch applied
+    // here, once (downloads ~11 MB from RetroAchievements/RAPatches). --check and --smoke are
+    // validation runs and never touch the game's files.
+    if (!opt.check && !opt.smoke) ra::ensurePatched(dataPath);
+
     std::unique_ptr<DataWin> dw;
     auto loadStart = std::chrono::steady_clock::now();
     try {
@@ -307,10 +313,12 @@ int runOnce(int argc, char** argv) {
     }
 
     HostInput input;
+    input.menu.dataPath = dataPath;  // for the menu's RetroAchievements page
     platform.pads = &input.pads;
     // One game at a time; game_change replaces it (and its audio device) in the same window.
     std::unique_ptr<Runner> rt;
     SDL_AudioDeviceID audioDev = 0;
+    bool textInput = false;  // whether SDL is showing the on-screen keyboard (RA_Connect)
     auto startGame = [&](const std::vector<std::string>& params) {
         std::string saveDir = opt.saveDir.empty() ? targetSaveDir(gameName, opt.profileSaves) : opt.saveDir;
         makeDirs(saveDir);
@@ -470,6 +478,17 @@ int runOnce(int argc, char** argv) {
                     std::string(dw->rooms[rt->room].name).c_str(), tStep * 1000.0, rt->gfx->renderer().drawCalls(),
                     rt->instances.size());
         dev.afterStep(*rt, platform, opt, frame);
+
+        // RetroAchievements' login screen is typed on: ask the OS for the on-screen keyboard
+        // while the game is on it (the runner starts with text input off).
+        bool typing = rt->room >= 0 && static_cast<size_t>(rt->room) < dw->rooms.size() &&
+                      dw->rooms[rt->room].name == "RA_Connect";
+        if (typing != textInput) {
+            textInput = typing;
+            if (typing) SDL_StartTextInput();
+            else SDL_StopTextInput();
+            fprintf(stderr, "[input] on-screen keyboard %s\n", typing ? "shown" : "hidden");
+        }
 
         if (platform.window) {
             int w, h;

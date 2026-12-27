@@ -63,6 +63,8 @@ static int32_t traceId() {
 
 Runner::Runner(DataWin& d, Platform& p, std::string gd, std::string sd)
     : dw(d), platform(p), vm(*this), gameDir(std::move(gd)), saveDir(std::move(sd)), rng(static_cast<int32_t>(std::random_device{}())) {
+    httpPipe = std::make_shared<HttpPipe>();
+    httpPipe->rt = this;
     displayName = std::string(dw.gen.displayName);
     // Writing to an array another variable shares: GameMaker before 2.3 copies it; 2.3+ copies only
     // with "enable copy on write" set, and then only arrays made in another function (setowner).
@@ -87,9 +89,25 @@ Runner::Runner(DataWin& d, Platform& p, std::string gd, std::string sd)
 }
 
 Runner::~Runner() {
+    // Stop delivering to this runner first: a worker thread may still be finishing a request
+    // and holds the pipe, not this object, so the push below becomes a no-op.
+    if (httpPipe) {
+        std::lock_guard<std::mutex> lock(httpPipe->mu);
+        httpPipe->rt = nullptr;
+    }
     for (Instance* i : instances) delete i;
     for (auto& [r, s] : savedRooms)
         for (Instance* i : s.instances) delete i;
+}
+
+void Runner::HttpPipe::push(uint32_t subtype, std::vector<std::pair<std::string, Value>> fields) {
+    std::lock_guard<std::mutex> lock(mu);
+    if (rt) rt->queueAsync(subtype, std::move(fields));
+}
+
+void Runner::HttpPipe::log(const std::string& text) {
+    std::lock_guard<std::mutex> lock(mu);
+    if (rt) rt->log("%s", text.c_str());
 }
 
 void Runner::log(const char* fmt, ...) {
@@ -1476,13 +1494,17 @@ Camera* Runner::cameraForView(int view) {
 }
 
 void Runner::queueAsync(uint32_t subtype, std::vector<std::pair<std::string, Value>> fields) {
+    std::lock_guard<std::mutex> lock(asyncMutex);
     asyncQueue.push_back({subtype, std::move(fields)});
 }
 
 void Runner::processAsync() {
-    if (asyncQueue.empty()) return;
     std::vector<AsyncEvent> events;
-    events.swap(asyncQueue);
+    {
+        std::lock_guard<std::mutex> lock(asyncMutex);
+        if (asyncQueue.empty()) return;
+        events.swap(asyncQueue);
+    }
     for (AsyncEvent& e : events) {
         int32_t id = ds->maps.create();
         DsMap* m = ds->maps.get(id);
