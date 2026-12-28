@@ -218,6 +218,12 @@ if(ANDROID OR IOS)
     add_library(main SHARED ${HOST_SOURCES} src/platform/sdl/TargetMobile.cpp src/platform/video/VideoAndroid.cpp)
     target_compile_definitions(main PRIVATE GMR_MOBILE)
     target_link_libraries(main PRIVATE gmcore SDL2::SDL2 android log mediandk)
+    # -O3 materialises the short menu literals ("< Back", "Log out", "RA_Connect", ...) straight
+    # into the instructions, so their .rodata bytes carry no relocation from code. Gradle links
+    # with -Wl,--gc-sections, which then strips those bytes out of libmain.so and leaves only
+    # DWARF pointing at whatever took their place. Keep the sections: the full string table
+    # back for ~8 KB.
+    target_link_options(main PRIVATE -Wl,--no-gc-sections)
   else()
     # The SwiftUI launcher (ios/Launcher.swift) and SDL's UIKit app around the runner.
     enable_language(Swift)
