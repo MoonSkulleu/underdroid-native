@@ -3,12 +3,14 @@
 #include <SDL.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 #include <dirent.h>
 #include <strings.h>
@@ -20,6 +22,7 @@
 #include "net/RaPatch.h"
 #include "platform/sdl/Host.h"
 #include "platform/sdl/Target.h"
+#include "platform/sdl/Ui.h"
 #include "render/GL.h"
 #include "render/Renderer.h"
 #include "runtime/Audio.h"
@@ -228,11 +231,6 @@ int runOnce(int argc, char** argv) {
     // The game's other files (sounds, audio groups, included files) sit next to its data file.
     opt.gameDir = parentDir(dataPath);
 
-    // RetroAchievements: an unpatched Undertale gets the official compatibility patch applied
-    // here, once (downloads ~11 MB from RetroAchievements/RAPatches). --check and --smoke are
-    // validation runs and never touch the game's files.
-    if (!opt.check && !opt.smoke) ra::ensurePatched(dataPath);
-
     std::unique_ptr<DataWin> dw;
     auto loadStart = std::chrono::steady_clock::now();
     try {
@@ -309,6 +307,86 @@ int runOnce(int argc, char** argv) {
             targetShowError(err);
             targetFinish(0, true);
             return 1;
+        }
+    }
+
+    // RetroAchievements: an unpatched Undertale gets the official compatibility patch applied
+    // here, once (downloads ~11 MB from RetroAchievements/RAPatches). The window is already up,
+    // so the wait is a progress screen instead of a black one. --check and --smoke are
+    // validation runs: they returned above and never touch the game's files.
+    if (!opt.check && !opt.smoke) {
+        std::atomic<bool> done{false};
+        bool changed = false;
+        std::thread patch([&] { changed = ra::ensurePatched(dataPath); done = true; });
+        Renderer r;
+        const bool draw = glctx && r.init(true, gles);  // no GL context (headless): just wait
+        // The Painter uploads its font as a texture, so it can only exist once the renderer is up.
+        std::unique_ptr<Painter> paint;
+        if (draw) paint = std::make_unique<Painter>(r);
+        bool visible = true;  // drawing to a surface Android has taken away is an error
+        while (!done.load(std::memory_order_relaxed)) {
+            SDL_Event e;
+            while (SDL_PollEvent(&e)) {
+                if (e.type == SDL_APP_WILLENTERBACKGROUND) visible = false;
+                else if (e.type == SDL_APP_DIDENTERFOREGROUND) visible = true;
+                // SDL_QUIT is ignored on purpose: stopping halfway would leave the data file
+                // half-written, which is worse than finishing the few seconds it takes.
+            }
+            if (draw && visible) {
+                int w, h;
+                platform.drawableSize(w, h);
+                const double u = std::max(2.0, std::floor(std::min(w, h) / 200.0));
+                const ra::PatchStatus st = ra::status();
+                r.bindTarget(-1, w, h);
+                r.setViewport(0, 0, w, h);
+                r.setProjection(0, 0, w, h);
+                r.clear(rgb(0, 0, 0), 1);
+                const uint32_t white = rgb(255, 255, 255), dim = rgb(150, 155, 165), red = rgb(255, 40, 40);
+                paint->textCentered(w / 2.0, 10 * u, 2 * u, "RETROACHIEVEMENTS", white, 1);
+                std::string line, note = "THIS HAPPENS ONLY ONCE";
+                if (st.state == ra::PATCH_ERROR) {
+                    line = "PATCH FAILED";
+                    std::string why = st.detail.empty() ? "TRY AGAIN FROM THE MENU" : st.detail;
+                    if (why.size() > 46) why = why.substr(0, 43) + "...";
+                    paint->textCentered(w / 2.0, 34 * u, u, why, red, 1);
+                } else if (st.state == ra::PATCH_DONE) {
+                    line = "PATCH APPLIED";
+                    note = "STARTING THE GAME...";
+                } else if (st.percent < 55) {
+                    line = "DOWNLOADING THE OFFICIAL PATCH...";
+                } else if (st.percent < 70) {
+                    line = "UNPACKING...";
+                } else if (st.percent < 90) {
+                    line = "APPLYING THE PATCH...";
+                } else {
+                    line = "FINISHING...";
+                }
+                paint->textCentered(w / 2.0, 34 * u, u, line, white, 1);
+                if (st.state != ra::PATCH_ERROR) {
+                    const double bw = std::min(w - 20 * u, 60 * 6 * u), bh = 8 * u, bx = (w - bw) / 2, by = 48 * u;
+                    const double t = std::max(1.0, u / 2), pct = std::clamp(st.percent, 0, 100) / 100.0;
+                    paint->frame(bx, by, bw, bh, t, white, 1);
+                    paint->rect(bx + t, by + t, (bw - 2 * t) * pct, bh - 2 * t, red, 1);
+                    paint->textCentered(w / 2.0, 62 * u, u, std::to_string(std::clamp(st.percent, 0, 100)) + "%", white, 1);
+                }
+                paint->textCentered(w / 2.0, h - 28 * u, u, note, dim, 1);
+                r.flush();
+                SDL_GL_SwapWindow(platform.window);
+            }
+            SDL_Delay(33);
+        }
+        patch.join();
+        if (changed) {  // the patch wrote a new data file: read that one, not the old one
+            try {
+                dw = DataWin::load(dataPath);
+                gameName = gameNameOf(*dw);
+                fprintf(stderr, "[load] %s re-read after the RetroAchievements patch\n", dataPath.c_str());
+            } catch (const std::exception& e) {
+                SDL_Quit();
+                targetShowError(std::string("Cannot load ") + dataPath + " after the patch: " + e.what());
+                targetFinish(0, true);
+                return 1;
+            }
         }
     }
 

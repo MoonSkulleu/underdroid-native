@@ -3,6 +3,9 @@ project(gmrunner CXX C)
 
 # The version, from VERSION (the Switch and Android builds read it too); 1.2.3 is build 10203.
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" GMR_VERSION LIMIT_COUNT 1)
+# Bumping VERSION must re-run this configure: the Android build otherwise keeps the old
+# GMR_VERSION in libmain.so (its CMake cache has no reason to notice the file).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 string(REGEX MATCHALL "[0-9]+" GMR_VERSION_PARTS "${GMR_VERSION}.0.0")
 list(GET GMR_VERSION_PARTS 0 _major)
 list(GET GMR_VERSION_PARTS 1 _minor)
